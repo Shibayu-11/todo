@@ -1,53 +1,50 @@
-const path = require("path");
-const nativefier = require("nativefier").default;
+const fs = require("node:fs/promises");
+const { execFileSync } = require("node:child_process");
+const path = require("node:path");
+const { registerHooks } = require("node:module");
+const { pathToFileURL } = require("node:url");
 
-(async () => {
-    const INPUT_URL = process.env.INPUT_URL;
-    if (!INPUT_URL) {
-        throw new Error("INPUT_URL is not defined");
+async function build() {
+    const url = new URL(process.env.INPUT_URL);
+    if (url.origin !== "https://github.com" || url.username || url.password || !/^\/[\w.-]+\/[\w.-]+\//.test(url.pathname)) {
+        throw new Error("INPUT_URL must point to a GitHub repository.");
     }
-    const options = {
-        name: "missue", // will be inferred if not specified
-        targetUrl: INPUT_URL, // required
-        platform: "darwin", // defaults to the current system
-        arch: "x64", // defaults to the current system
-        version: require("./package.json").version,
-        out: "dist",
-        overwrite: false,
-        asar: true, // see conceal
-        // macOS
-        // https://github.com/jiahaog/nativefier/blob/master/docs/api.md#icon
-        icon: path.join(__dirname, "octoface.png"),
-        counter: false,
-        bounce: false,
-        width: 1280,
-        height: 800,
-        showMenuBar: false,
-        fastQuit: false,
-        userAgent: "missue", // will infer a default for your current system
-        inject: [path.join(__dirname, "lib/inject.js")],
-        ignoreCertificate: false,
-        ignoreGpuBlacklist: false,
-        enableEs3Apis: false,
-        blockExternalUrls: false,
-        insecure: false,
-        honest: false,
-        zoom: 1.0,
-        singleInstance: false,
-        clearCache: false,
-        fileDownloadOptions: {
-            saveAs: true // always show "Save As" dialog
-        },
-        internalUrls: ".*?"
-        // processEnvs: {
-        //     GOOGLE_API_KEY: '<your-google-api-key>',
-        // },
-    };
-    nativefier(options, function (error, appPath) {
-        if (error) {
-            console.error(error);
-            return;
+
+    // Packager 20 imports plist's default export. Plist 5 exposes named exports.
+    const compat = pathToFileURL(path.join(__dirname, "plist-compat.mjs")).href;
+    const hooks = registerHooks({
+        resolve(specifier, context, next) {
+            if (specifier === "plist" && context.parentURL !== compat && context.conditions.includes("import")) {
+                return { url: compat, shortCircuit: true };
+            }
+            return next(specifier, context);
         }
-        console.log("App has been built to", appPath);
     });
-})();
+    const { packager } = await import("@electron/packager");
+    hooks.deregister();
+
+    const icon = path.join(__dirname, "lib/octoface.icns");
+    execFileSync("iconutil", ["-c", "icns", "octoface/icon.iconset", "-o", icon]);
+    const dir = await fs.mkdtemp(path.join(__dirname, "lib/missue-"));
+    try {
+        await fs.writeFile(path.join(dir, "package.json"), JSON.stringify({
+            name: "missue", version: require("./package.json").version, main: "main.js", startUrl: url.href
+        }));
+        await fs.copyFile("src/main.js", path.join(dir, "main.js"));
+        await fs.copyFile("lib/inject.js", path.join(dir, "inject.js"));
+        const output = await packager({
+            dir, out: "dist", name: "missue", platform: "darwin", arch: "x64",
+            electronVersion: "45.8.2", icon,
+            overwrite: false, asar: true, prune: false
+        });
+        if (!output.length) throw new Error("No application was created. Check the output directory.");
+        console.log("Packaged", output);
+    } finally {
+        await fs.rm(dir, { recursive: true, force: true });
+    }
+}
+
+build().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+});

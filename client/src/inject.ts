@@ -29,14 +29,14 @@ const getCurrent = (url: string = location.href): { owner: string; repo: string 
     return { owner, repo };
 };
 const syncState = async () => {
-    if (!isTodoRepo()) {
+    if (location.origin !== "https://github.com" || !isTodoRepo()) {
         return;
     }
     const current = getCurrent();
     if (!current) {
         return;
     }
-    const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
+    const GITHUB_TOKEN = require("electron").ipcRenderer.sendSync("missue:get-token");
     if (!GITHUB_TOKEN) {
         throw new Error("GITHUB_TOKEN is not defined");
     }

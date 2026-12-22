@@ -80,17 +80,8 @@ missue client has following features:
 - Sync "CR" issues on focus
 - Has simple Webview starts with your TODO repository
 
-Build Steps:
+Follow the [macOS build and launch instructions](client/). Supply the GitHub token at launch so it stays out of the application bundle.
 
-```
-git clone https://github.com/azu/missue
-cd missue/
-cd client/
-yarn intall
-GITHUB_TOKEN=yourtoken INPUT_URL="https://github.com/your/private-todo/issues" npm run build
-```
-
-For more details, see [client/](client/).
 
 ## Tips
 

@@ -19,7 +19,7 @@
   "author": "azu",
   "main": "cross-references.ts",
   "dependencies": {
-    "@octokit/graphql": "^4.5.8",
+    "@octokit/graphql": "9.0.6",
     "@octokit/graphql-schema": "^10.10.1",
     "@types/debug": "^4.1.5",
     "debug": "^4.3.1"

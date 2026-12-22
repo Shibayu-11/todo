@@ -5,3148 +5,4155 @@
 // @match https://github.com/*/*/pull/*
 // @grant GM_getValue
 // ==/UserScript==
-parcelRequire = (function (e, r, t, n) {
-    var i,
-        o = "function" == typeof parcelRequire && parcelRequire,
-        u = "function" == typeof require && require;
-    function f(t, n) {
-        if (!r[t]) {
-            if (!e[t]) {
-                var i = "function" == typeof parcelRequire && parcelRequire;
-                if (!n && i) return i(t, !0);
-                if (o) return o(t, !0);
-                if (u && "string" == typeof t) return u(t);
-                var c = new Error("Cannot find module '" + t + "'");
-                throw ((c.code = "MODULE_NOT_FOUND"), c);
-            }
-            (p.resolve = function (r) {
-                return e[t][1][r] || r;
-            }),
-                (p.cache = {});
-            var l = (r[t] = new f.Module(t));
-            e[t][0].call(l.exports, p, l, l.exports, this);
-        }
-        return r[t].exports;
-        function p(e) {
-            return f(p.resolve(e));
-        }
+"use strict";
+(() => {
+  var __defProp = Object.defineProperty;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+
+  // node_modules/universal-user-agent/index.js
+  function getUserAgent() {
+    if (typeof navigator === "object" && "userAgent" in navigator) {
+      return navigator.userAgent;
     }
-    (f.isParcelRequire = !0),
-        (f.Module = function (e) {
-            (this.id = e), (this.bundle = f), (this.exports = {});
-        }),
-        (f.modules = e),
-        (f.cache = r),
-        (f.parent = o),
-        (f.register = function (r, t) {
-            e[r] = [
-                function (e, r) {
-                    r.exports = t;
-                },
-                {}
-            ];
+    if (typeof process === "object" && process.version !== void 0) {
+      return `Node.js/${process.version.substr(1)} (${process.platform}; ${process.arch})`;
+    }
+    return "<environment undetectable>";
+  }
+
+  // node_modules/before-after-hook/lib/register.js
+  function register(state, name, method, options) {
+    if (typeof method !== "function") {
+      throw new Error("method for before hook must be a function");
+    }
+    if (!options) {
+      options = {};
+    }
+    if (Array.isArray(name)) {
+      return name.reverse().reduce((callback, name2) => {
+        return register.bind(null, state, name2, callback, options);
+      }, method)();
+    }
+    return Promise.resolve().then(() => {
+      if (!state.registry[name]) {
+        return method(options);
+      }
+      return state.registry[name].reduce((method2, registered) => {
+        return registered.hook.bind(null, method2, options);
+      }, method)();
+    });
+  }
+
+  // node_modules/before-after-hook/lib/add.js
+  function addHook(state, kind, name, hook2) {
+    const orig = hook2;
+    if (!state.registry[name]) {
+      state.registry[name] = [];
+    }
+    if (kind === "before") {
+      hook2 = (method, options) => {
+        return Promise.resolve().then(orig.bind(null, options)).then(method.bind(null, options));
+      };
+    }
+    if (kind === "after") {
+      hook2 = (method, options) => {
+        let result;
+        return Promise.resolve().then(method.bind(null, options)).then((result_) => {
+          result = result_;
+          return orig(result, options);
+        }).then(() => {
+          return result;
         });
-    for (var c = 0; c < t.length; c++)
-        try {
-            f(t[c]);
-        } catch (e) {
-            i || (i = e);
-        }
-    if (t.length) {
-        var l = f(t[t.length - 1]);
-        "object" == typeof exports && "undefined" != typeof module
-            ? (module.exports = l)
-            : "function" == typeof define && define.amd
-            ? define(function () {
-                  return l;
-              })
-            : n && (this[n] = l);
+      };
     }
-    if (((parcelRequire = f), i)) throw i;
-    return f;
-})(
-    {
-        g5IB: [
-            function (require, module, exports) {
-                var t,
-                    e,
-                    n = (module.exports = {});
-                function r() {
-                    throw new Error("setTimeout has not been defined");
-                }
-                function o() {
-                    throw new Error("clearTimeout has not been defined");
-                }
-                function i(e) {
-                    if (t === setTimeout) return setTimeout(e, 0);
-                    if ((t === r || !t) && setTimeout) return (t = setTimeout), setTimeout(e, 0);
-                    try {
-                        return t(e, 0);
-                    } catch (n) {
-                        try {
-                            return t.call(null, e, 0);
-                        } catch (n) {
-                            return t.call(this, e, 0);
-                        }
-                    }
-                }
-                function u(t) {
-                    if (e === clearTimeout) return clearTimeout(t);
-                    if ((e === o || !e) && clearTimeout) return (e = clearTimeout), clearTimeout(t);
-                    try {
-                        return e(t);
-                    } catch (n) {
-                        try {
-                            return e.call(null, t);
-                        } catch (n) {
-                            return e.call(this, t);
-                        }
-                    }
-                }
-                !(function () {
-                    try {
-                        t = "function" == typeof setTimeout ? setTimeout : r;
-                    } catch (n) {
-                        t = r;
-                    }
-                    try {
-                        e = "function" == typeof clearTimeout ? clearTimeout : o;
-                    } catch (n) {
-                        e = o;
-                    }
-                })();
-                var c,
-                    s = [],
-                    l = !1,
-                    a = -1;
-                function f() {
-                    l && c && ((l = !1), c.length ? (s = c.concat(s)) : (a = -1), s.length && h());
-                }
-                function h() {
-                    if (!l) {
-                        var t = i(f);
-                        l = !0;
-                        for (var e = s.length; e; ) {
-                            for (c = s, s = []; ++a < e; ) c && c[a].run();
-                            (a = -1), (e = s.length);
-                        }
-                        (c = null), (l = !1), u(t);
-                    }
-                }
-                function m(t, e) {
-                    (this.fun = t), (this.array = e);
-                }
-                function p() {}
-                (n.nextTick = function (t) {
-                    var e = new Array(arguments.length - 1);
-                    if (arguments.length > 1) for (var n = 1; n < arguments.length; n++) e[n - 1] = arguments[n];
-                    s.push(new m(t, e)), 1 !== s.length || l || i(h);
-                }),
-                    (m.prototype.run = function () {
-                        this.fun.apply(null, this.array);
-                    }),
-                    (n.title = "browser"),
-                    (n.env = {}),
-                    (n.argv = []),
-                    (n.version = ""),
-                    (n.versions = {}),
-                    (n.on = p),
-                    (n.addListener = p),
-                    (n.once = p),
-                    (n.off = p),
-                    (n.removeListener = p),
-                    (n.removeAllListeners = p),
-                    (n.emit = p),
-                    (n.prependListener = p),
-                    (n.prependOnceListener = p),
-                    (n.listeners = function (t) {
-                        return [];
-                    }),
-                    (n.binding = function (t) {
-                        throw new Error("process.binding is not supported");
-                    }),
-                    (n.cwd = function () {
-                        return "/";
-                    }),
-                    (n.chdir = function (t) {
-                        throw new Error("process.chdir is not supported");
-                    }),
-                    (n.umask = function () {
-                        return 0;
-                    });
-            },
-            {}
-        ],
-        b17p: [
-            function (require, module, exports) {
-                var process = require("process");
-                var e = require("process");
-                function r() {
-                    return "object" == typeof navigator && "userAgent" in navigator
-                        ? navigator.userAgent
-                        : "object" == typeof e && "version" in e
-                        ? `Node.js/${e.version.substr(1)} (${e.platform}; ${e.arch})`
-                        : "<environment undetectable>";
-                }
-                Object.defineProperty(exports, "__esModule", { value: !0 }), (exports.getUserAgent = r);
-            },
-            { process: "g5IB" }
-        ],
-        CCKp: [
-            function (require, module, exports) {
-                function r(e, n, o, t) {
-                    if ("function" != typeof o) throw new Error("method for before hook must be a function");
-                    return (
-                        t || (t = {}),
-                        Array.isArray(n)
-                            ? n.reverse().reduce(function (n, o) {
-                                  return r.bind(null, e, o, n, t);
-                              }, o)()
-                            : Promise.resolve().then(function () {
-                                  return e.registry[n]
-                                      ? e.registry[n].reduce(function (r, e) {
-                                            return e.hook.bind(null, r, t);
-                                        }, o)()
-                                      : o(t);
-                              })
-                    );
-                }
-                module.exports = r;
-            },
-            {}
-        ],
-        uLWn: [
-            function (require, module, exports) {
-                function n(n, r, e, t) {
-                    var o = t;
-                    n.registry[e] || (n.registry[e] = []),
-                        "before" === r &&
-                            (t = function (n, r) {
-                                return Promise.resolve().then(o.bind(null, r)).then(n.bind(null, r));
-                            }),
-                        "after" === r &&
-                            (t = function (n, r) {
-                                var e;
-                                return Promise.resolve()
-                                    .then(n.bind(null, r))
-                                    .then(function (n) {
-                                        return o((e = n), r);
-                                    })
-                                    .then(function () {
-                                        return e;
-                                    });
-                            }),
-                        "error" === r &&
-                            (t = function (n, r) {
-                                return Promise.resolve()
-                                    .then(n.bind(null, r))
-                                    .catch(function (n) {
-                                        return o(n, r);
-                                    });
-                            }),
-                        n.registry[e].push({ hook: t, orig: o });
-                }
-                module.exports = n;
-            },
-            {}
-        ],
-        ZpRs: [
-            function (require, module, exports) {
-                function r(r, i, e) {
-                    if (r.registry[i]) {
-                        var t = r.registry[i]
-                            .map(function (r) {
-                                return r.orig;
-                            })
-                            .indexOf(e);
-                        -1 !== t && r.registry[i].splice(t, 1);
-                    }
-                }
-                module.exports = r;
-            },
-            {}
-        ],
-        qNwR: [
-            function (require, module, exports) {
-                var r = require("./lib/register"),
-                    e = require("./lib/add"),
-                    o = require("./lib/remove"),
-                    n = Function.bind,
-                    i = n.bind(n);
-                function l(r, n, l) {
-                    var u = i(o, null).apply(null, l ? [n, l] : [n]);
-                    (r.api = { remove: u }),
-                        (r.remove = u),
-                        ["before", "error", "after", "wrap"].forEach(function (o) {
-                            var u = l ? [n, o, l] : [n, o];
-                            r[o] = r.api[o] = i(e, null).apply(null, u);
-                        });
-                }
-                function u() {
-                    var e = { registry: {} },
-                        o = r.bind(null, e, "h");
-                    return l(o, e, "h"), o;
-                }
-                function t() {
-                    var e = { registry: {} },
-                        o = r.bind(null, e);
-                    return l(o, e), o;
-                }
-                var a = !1;
-                function p() {
-                    return (
-                        a ||
-                            (console.warn(
-                                '[before-after-hook]: "Hook()" repurposing warning, use "Hook.Collection()". Read more: https://git.io/upgrade-before-after-hook-to-1.4'
-                            ),
-                            (a = !0)),
-                        t()
-                    );
-                }
-                (p.Singular = u.bind()),
-                    (p.Collection = t.bind()),
-                    (module.exports = p),
-                    (module.exports.Hook = p),
-                    (module.exports.Singular = p.Singular),
-                    (module.exports.Collection = p.Collection);
-            },
-            { "./lib/register": "CCKp", "./lib/add": "uLWn", "./lib/remove": "ZpRs" }
-        ],
-        dDsU: [
-            function (require, module, exports) {
-                "use strict";
-                function t(t) {
-                    return "[object Object]" === Object.prototype.toString.call(t);
-                }
-                function e(e) {
-                    var o, r;
-                    return (
-                        !1 !== t(e) &&
-                        (void 0 === (o = e.constructor) ||
-                            (!1 !== t((r = o.prototype)) && !1 !== r.hasOwnProperty("isPrototypeOf")))
-                    );
-                }
-                Object.defineProperty(exports, "__esModule", { value: !0 }), (exports.isPlainObject = e);
-            },
-            {}
-        ],
-        canr: [
-            function (require, module, exports) {
-                "use strict";
-                Object.defineProperty(exports, "__esModule", { value: !0 }), (exports.endpoint = void 0);
-                var e = require("is-plain-object"),
-                    t = require("universal-user-agent");
-                function n(e) {
-                    return e ? Object.keys(e).reduce((t, n) => ((t[n.toLowerCase()] = e[n]), t), {}) : {};
-                }
-                function r(t, n) {
-                    const i = Object.assign({}, t);
-                    return (
-                        Object.keys(n).forEach((o) => {
-                            (0, e.isPlainObject)(n[o]) && o in t
-                                ? (i[o] = r(t[o], n[o]))
-                                : Object.assign(i, { [o]: n[o] });
-                        }),
-                        i
-                    );
-                }
-                function i(e) {
-                    for (const t in e) void 0 === e[t] && delete e[t];
-                    return e;
-                }
-                function o(e, t, o) {
-                    if ("string" == typeof t) {
-                        let [e, n] = t.split(" ");
-                        o = Object.assign(n ? { method: e, url: n } : { url: e }, o);
-                    } else o = Object.assign({}, t);
-                    (o.headers = n(o.headers)), i(o), i(o.headers);
-                    const s = r(e || {}, o);
-                    return (
-                        e &&
-                            e.mediaType.previews.length &&
-                            (s.mediaType.previews = e.mediaType.previews
-                                .filter((e) => !s.mediaType.previews.includes(e))
-                                .concat(s.mediaType.previews)),
-                        (s.mediaType.previews = s.mediaType.previews.map((e) => e.replace(/-preview/, ""))),
-                        s
-                    );
-                }
-                function s(e, t) {
-                    const n = /\?/.test(e) ? "&" : "?",
-                        r = Object.keys(t);
-                    return 0 === r.length
-                        ? e
-                        : e +
-                              n +
-                              r
-                                  .map((e) =>
-                                      "q" === e
-                                          ? "q=" + t.q.split("+").map(encodeURIComponent).join("+")
-                                          : `${e}=${encodeURIComponent(t[e])}`
-                                  )
-                                  .join("&");
-                }
-                const c = /\{[^}]+\}/g;
-                function a(e) {
-                    return e.replace(/^\W+|\W+$/g, "").split(/,/);
-                }
-                function p(e) {
-                    const t = e.match(c);
-                    return t ? t.map(a).reduce((e, t) => e.concat(t), []) : [];
-                }
-                function u(e, t) {
-                    return Object.keys(e)
-                        .filter((e) => !t.includes(e))
-                        .reduce((t, n) => ((t[n] = e[n]), t), {});
-                }
-                function l(e) {
-                    return e
-                        .split(/(%[0-9A-Fa-f]{2})/g)
-                        .map(function (e) {
-                            return (
-                                /%[0-9A-Fa-f]/.test(e) || (e = encodeURI(e).replace(/%5B/g, "[").replace(/%5D/g, "]")),
-                                e
-                            );
-                        })
-                        .join("");
-                }
-                function d(e) {
-                    return encodeURIComponent(e).replace(/[!'()*]/g, function (e) {
-                        return "%" + e.charCodeAt(0).toString(16).toUpperCase();
-                    });
-                }
-                function f(e, t, n) {
-                    return (t = "+" === e || "#" === e ? l(t) : d(t)), n ? d(n) + "=" + t : t;
-                }
-                function h(e) {
-                    return null != e;
-                }
-                function m(e) {
-                    return ";" === e || "&" === e || "?" === e;
-                }
-                function g(e, t, n, r) {
-                    var i = e[n],
-                        o = [];
-                    if (h(i) && "" !== i)
-                        if ("string" == typeof i || "number" == typeof i || "boolean" == typeof i)
-                            (i = i.toString()),
-                                r && "*" !== r && (i = i.substring(0, parseInt(r, 10))),
-                                o.push(f(t, i, m(t) ? n : ""));
-                        else if ("*" === r)
-                            Array.isArray(i)
-                                ? i.filter(h).forEach(function (e) {
-                                      o.push(f(t, e, m(t) ? n : ""));
-                                  })
-                                : Object.keys(i).forEach(function (e) {
-                                      h(i[e]) && o.push(f(t, i[e], e));
-                                  });
-                        else {
-                            const e = [];
-                            Array.isArray(i)
-                                ? i.filter(h).forEach(function (n) {
-                                      e.push(f(t, n));
-                                  })
-                                : Object.keys(i).forEach(function (n) {
-                                      h(i[n]) && (e.push(d(n)), e.push(f(t, i[n].toString())));
-                                  }),
-                                m(t) ? o.push(d(n) + "=" + e.join(",")) : 0 !== e.length && o.push(e.join(","));
-                        }
-                    else
-                        ";" === t
-                            ? h(i) && o.push(d(n))
-                            : "" !== i || ("&" !== t && "?" !== t)
-                            ? "" === i && o.push("")
-                            : o.push(d(n) + "=");
-                    return o;
-                }
-                function y(e) {
-                    return { expand: b.bind(null, e) };
-                }
-                function b(e, t) {
-                    var n = ["+", "#", ".", "/", ";", "?", "&"];
-                    return e.replace(/\{([^\{\}]+)\}|([^\{\}]+)/g, function (e, r, i) {
-                        if (r) {
-                            let e = "";
-                            const i = [];
-                            if (
-                                (-1 !== n.indexOf(r.charAt(0)) && ((e = r.charAt(0)), (r = r.substr(1))),
-                                r.split(/,/g).forEach(function (n) {
-                                    var r = /([^:\*]*)(?::(\d+)|(\*))?/.exec(n);
-                                    i.push(g(t, e, r[1], r[2] || r[3]));
-                                }),
-                                e && "+" !== e)
-                            ) {
-                                var o = ",";
-                                return (
-                                    "?" === e ? (o = "&") : "#" !== e && (o = e), (0 !== i.length ? e : "") + i.join(o)
-                                );
-                            }
-                            return i.join(",");
-                        }
-                        return l(i);
-                    });
-                }
-                function j(e) {
-                    let t,
-                        n = e.method.toUpperCase(),
-                        r = (e.url || "/").replace(/:([a-z]\w+)/g, "{$1}"),
-                        i = Object.assign({}, e.headers),
-                        o = u(e, ["method", "baseUrl", "url", "headers", "request", "mediaType"]);
-                    const c = p(r);
-                    (r = y(r).expand(o)), /^http/.test(r) || (r = e.baseUrl + r);
-                    const a = u(
-                        o,
-                        Object.keys(e)
-                            .filter((e) => c.includes(e))
-                            .concat("baseUrl")
-                    );
-                    if (
-                        !/application\/octet-stream/i.test(i.accept) &&
-                        (e.mediaType.format &&
-                            (i.accept = i.accept
-                                .split(/,/)
-                                .map((t) =>
-                                    t.replace(
-                                        /application\/vnd(\.\w+)(\.v3)?(\.\w+)?(\+json)?$/,
-                                        `application/vnd$1$2.${e.mediaType.format}`
-                                    )
-                                )
-                                .join(",")),
-                        e.mediaType.previews.length)
-                    ) {
-                        const t = i.accept.match(/[\w-]+(?=-preview)/g) || [];
-                        i.accept = t
-                            .concat(e.mediaType.previews)
-                            .map((t) => {
-                                return `application/vnd.github.${t}-preview${
-                                    e.mediaType.format ? `.${e.mediaType.format}` : "+json"
-                                }`;
-                            })
-                            .join(",");
-                    }
-                    return (
-                        ["GET", "HEAD"].includes(n)
-                            ? (r = s(r, a))
-                            : "data" in a
-                            ? (t = a.data)
-                            : Object.keys(a).length
-                            ? (t = a)
-                            : (i["content-length"] = 0),
-                        i["content-type"] || void 0 === t || (i["content-type"] = "application/json; charset=utf-8"),
-                        ["PATCH", "PUT"].includes(n) && void 0 === t && (t = ""),
-                        Object.assign(
-                            { method: n, url: r, headers: i },
-                            void 0 !== t ? { body: t } : null,
-                            e.request ? { request: e.request } : null
-                        )
-                    );
-                }
-                function v(e, t, n) {
-                    return j(o(e, t, n));
-                }
-                function T(e, t) {
-                    const n = o(e, t),
-                        r = v.bind(null, n);
-                    return Object.assign(r, {
-                        DEFAULTS: n,
-                        defaults: T.bind(null, n),
-                        merge: o.bind(null, n),
-                        parse: j
-                    });
-                }
-                const w = "6.0.10",
-                    O = `octokit-endpoint.js/6.0.10 ${(0, t.getUserAgent)()}`,
-                    A = {
-                        method: "GET",
-                        baseUrl: "https://api.github.com",
-                        headers: { accept: "application/vnd.github.v3+json", "user-agent": O },
-                        mediaType: { format: "", previews: [] }
-                    },
-                    U = T(null, A);
-                exports.endpoint = U;
-            },
-            { "is-plain-object": "dDsU", "universal-user-agent": "b17p" }
-        ],
-        z2hx: [
-            function (require, module, exports) {
-                "use strict";
-                var e = function () {
-                        if ("undefined" != typeof self) return self;
-                        if ("undefined" != typeof window) return window;
-                        if (void 0 !== t) return t;
-                        throw new Error("unable to locate global object");
-                    },
-                    t = e();
-                (module.exports = exports = t.fetch),
-                    t.fetch && (exports.default = t.fetch.bind(t)),
-                    (exports.Headers = t.Headers),
-                    (exports.Request = t.Request),
-                    (exports.Response = t.Response);
-            },
-            {}
-        ],
-        IlKR: [
-            function (require, module, exports) {
-                "use strict";
-                Object.defineProperty(exports, "__esModule", { value: !0 }), (exports.Deprecation = void 0);
-                class r extends Error {
-                    constructor(r) {
-                        super(r),
-                            Error.captureStackTrace && Error.captureStackTrace(this, this.constructor),
-                            (this.name = "Deprecation");
-                    }
-                }
-                exports.Deprecation = r;
-            },
-            {}
-        ],
-        lhXj: [
-            function (require, module, exports) {
-                function n(e, r) {
-                    if (e && r) return n(e)(r);
-                    if ("function" != typeof e) throw new TypeError("need wrapper function");
-                    return (
-                        Object.keys(e).forEach(function (n) {
-                            t[n] = e[n];
-                        }),
-                        t
-                    );
-                    function t() {
-                        for (var n = new Array(arguments.length), r = 0; r < n.length; r++) n[r] = arguments[r];
-                        var t = e.apply(this, n),
-                            o = n[n.length - 1];
-                        return (
-                            "function" == typeof t &&
-                                t !== o &&
-                                Object.keys(o).forEach(function (n) {
-                                    t[n] = o[n];
-                                }),
-                            t
-                        );
-                    }
-                }
-                module.exports = n;
-            },
-            {}
-        ],
-        Z8tK: [
-            function (require, module, exports) {
-                var e = require("wrappy");
-                function r(e) {
-                    var r = function () {
-                        return r.called ? r.value : ((r.called = !0), (r.value = e.apply(this, arguments)));
-                    };
-                    return (r.called = !1), r;
-                }
-                function n(e) {
-                    var r = function () {
-                            if (r.called) throw new Error(r.onceError);
-                            return (r.called = !0), (r.value = e.apply(this, arguments));
-                        },
-                        n = e.name || "Function wrapped with `once`";
-                    return (r.onceError = n + " shouldn't be called more than once"), (r.called = !1), r;
-                }
-                (module.exports = e(r)),
-                    (module.exports.strict = e(n)),
-                    (r.proto = r(function () {
-                        Object.defineProperty(Function.prototype, "once", {
-                            value: function () {
-                                return r(this);
-                            },
-                            configurable: !0
-                        }),
-                            Object.defineProperty(Function.prototype, "onceStrict", {
-                                value: function () {
-                                    return n(this);
-                                },
-                                configurable: !0
-                            });
-                    }));
-            },
-            { wrappy: "lhXj" }
-        ],
-        mGTl: [
-            function (require, module, exports) {
-                "use strict";
-                Object.defineProperty(exports, "__esModule", { value: !0 }), (exports.RequestError = void 0);
-                var e = require("deprecation"),
-                    r = t(require("once"));
-                function t(e) {
-                    return e && e.__esModule ? e : { default: e };
-                }
-                const s = (0, r.default)((e) => console.warn(e));
-                class o extends Error {
-                    constructor(r, t, o) {
-                        super(r),
-                            Error.captureStackTrace && Error.captureStackTrace(this, this.constructor),
-                            (this.name = "HttpError"),
-                            (this.status = t),
-                            Object.defineProperty(this, "code", {
-                                get: () => (
-                                    s(
-                                        new e.Deprecation(
-                                            "[@octokit/request-error] `error.code` is deprecated, use `error.status`."
-                                        )
-                                    ),
-                                    t
-                                )
-                            }),
-                            (this.headers = o.headers || {});
-                        const c = Object.assign({}, o.request);
-                        o.request.headers.authorization &&
-                            (c.headers = Object.assign({}, o.request.headers, {
-                                authorization: o.request.headers.authorization.replace(/ .*$/, " [REDACTED]")
-                            })),
-                            (c.url = c.url
-                                .replace(/\bclient_secret=\w+/g, "client_secret=[REDACTED]")
-                                .replace(/\baccess_token=\w+/g, "access_token=[REDACTED]")),
-                            (this.request = c);
-                    }
-                }
-                exports.RequestError = o;
-            },
-            { deprecation: "IlKR", once: "Z8tK" }
-        ],
-        xaJC: [
-            function (require, module, exports) {
-                "use strict";
-                Object.defineProperty(exports, "__esModule", { value: !0 }), (exports.request = void 0);
-                var e = require("@octokit/endpoint"),
-                    t = require("universal-user-agent"),
-                    r = require("is-plain-object"),
-                    s = o(require("node-fetch")),
-                    n = require("@octokit/request-error");
-                function o(e) {
-                    return e && e.__esModule ? e : { default: e };
-                }
-                const u = "5.4.12";
-                function i(e) {
-                    return e.arrayBuffer();
-                }
-                function a(e) {
-                    ((0, r.isPlainObject)(e.body) || Array.isArray(e.body)) && (e.body = JSON.stringify(e.body));
-                    let t,
-                        o,
-                        u = {};
-                    return ((e.request && e.request.fetch) || s.default)(
-                        e.url,
-                        Object.assign(
-                            { method: e.method, body: e.body, headers: e.headers, redirect: e.redirect },
-                            e.request
-                        )
-                    )
-                        .then((r) => {
-                            (o = r.url), (t = r.status);
-                            for (const e of r.headers) u[e[0]] = e[1];
-                            if (204 === t || 205 === t) return;
-                            if ("HEAD" === e.method) {
-                                if (t < 400) return;
-                                throw new n.RequestError(r.statusText, t, { headers: u, request: e });
-                            }
-                            if (304 === t) throw new n.RequestError("Not modified", t, { headers: u, request: e });
-                            if (t >= 400)
-                                return r.text().then((r) => {
-                                    const s = new n.RequestError(r, t, { headers: u, request: e });
-                                    try {
-                                        let e = JSON.parse(s.message);
-                                        Object.assign(s, e);
-                                        let t = e.errors;
-                                        s.message = s.message + ": " + t.map(JSON.stringify).join(", ");
-                                    } catch (o) {}
-                                    throw s;
-                                });
-                            const s = r.headers.get("content-type");
-                            return /application\/json/.test(s)
-                                ? r.json()
-                                : !s || /^text\/|charset=utf-8$/.test(s)
-                                ? r.text()
-                                : i(r);
-                        })
-                        .then((e) => ({ status: t, url: o, headers: u, data: e }))
-                        .catch((t) => {
-                            if (t instanceof n.RequestError) throw t;
-                            throw new n.RequestError(t.message, 500, { headers: u, request: e });
-                        });
-                }
-                function d(e, t) {
-                    const r = e.defaults(t);
-                    return Object.assign(
-                        function (e, t) {
-                            const s = r.merge(e, t);
-                            if (!s.request || !s.request.hook) return a(r.parse(s));
-                            const n = (e, t) => a(r.parse(r.merge(e, t)));
-                            return Object.assign(n, { endpoint: r, defaults: d.bind(null, r) }), s.request.hook(n, s);
-                        },
-                        { endpoint: r, defaults: d.bind(null, r) }
-                    );
-                }
-                const c = d(e.endpoint, {
-                    headers: { "user-agent": `octokit-request.js/5.4.12 ${(0, t.getUserAgent)()}` }
-                });
-                exports.request = c;
-            },
-            {
-                "@octokit/endpoint": "canr",
-                "universal-user-agent": "b17p",
-                "is-plain-object": "dDsU",
-                "node-fetch": "z2hx",
-                "@octokit/request-error": "mGTl"
-            }
-        ],
-        c9l2: [
-            function (require, module, exports) {
-                "use strict";
-                Object.defineProperty(exports, "__esModule", { value: !0 }),
-                    (exports.withCustomRequest = c),
-                    (exports.graphql = void 0);
-                var e = require("@octokit/request"),
-                    r = require("universal-user-agent");
-                const t = "4.5.8";
-                class s extends Error {
-                    constructor(e, r) {
-                        super(r.data.errors[0].message),
-                            Object.assign(this, r.data),
-                            Object.assign(this, { headers: r.headers }),
-                            (this.name = "GraphqlError"),
-                            (this.request = e),
-                            Error.captureStackTrace && Error.captureStackTrace(this, this.constructor);
-                    }
-                }
-                const a = ["method", "baseUrl", "url", "headers", "request", "query", "mediaType"],
-                    n = /\/api\/v3\/?$/;
-                function o(e, r, t) {
-                    if ("string" == typeof r && t && "query" in t)
-                        return Promise.reject(new Error('[@octokit/graphql] "query" cannot be used as variable name'));
-                    const o = "string" == typeof r ? Object.assign({ query: r }, t) : r,
-                        u = Object.keys(o).reduce(
-                            (e, r) =>
-                                a.includes(r)
-                                    ? ((e[r] = o[r]), e)
-                                    : (e.variables || (e.variables = {}), (e.variables[r] = o[r]), e),
-                            {}
-                        ),
-                        i = o.baseUrl || e.endpoint.DEFAULTS.baseUrl;
-                    return (
-                        n.test(i) && (u.url = i.replace(n, "/api/graphql")),
-                        e(u).then((e) => {
-                            if (e.data.errors) {
-                                const r = {};
-                                for (const t of Object.keys(e.headers)) r[t] = e.headers[t];
-                                throw new s(u, { headers: r, data: e.data });
-                            }
-                            return e.data.data;
-                        })
-                    );
-                }
-                function u(r, t) {
-                    const s = r.defaults(t);
-                    return Object.assign((e, r) => o(s, e, r), {
-                        defaults: u.bind(null, s),
-                        endpoint: e.request.endpoint
-                    });
-                }
-                const i = u(e.request, {
-                    headers: { "user-agent": `octokit-graphql.js/4.5.8 ${(0, r.getUserAgent)()}` },
-                    method: "POST",
-                    url: "/graphql"
-                });
-                function c(e) {
-                    return u(e, { method: "POST", url: "/graphql" });
-                }
-                exports.graphql = i;
-            },
-            { "@octokit/request": "xaJC", "universal-user-agent": "b17p" }
-        ],
-        DHQV: [
-            function (require, module, exports) {
-                "use strict";
-                async function t(t) {
-                    const e = 3 === t.split(/\./).length ? "app" : /^v\d+\./.test(t) ? "installation" : "oauth";
-                    return { type: "token", token: t, tokenType: e };
-                }
-                function e(t) {
-                    return 3 === t.split(/\./).length ? `bearer ${t}` : `token ${t}`;
-                }
-                async function n(t, n, o, r) {
-                    const i = n.endpoint.merge(o, r);
-                    return (i.headers.authorization = e(t)), n(i);
-                }
-                Object.defineProperty(exports, "__esModule", { value: !0 }), (exports.createTokenAuth = void 0);
-                const o = function (e) {
-                    if (!e) throw new Error("[@octokit/auth-token] No token passed to createTokenAuth");
-                    if ("string" != typeof e)
-                        throw new Error("[@octokit/auth-token] Token passed to createTokenAuth is not a string");
-                    return (
-                        (e = e.replace(/^(token|bearer) +/i, "")),
-                        Object.assign(t.bind(null, e), { hook: n.bind(null, e) })
-                    );
-                };
-                exports.createTokenAuth = o;
-            },
-            {}
-        ],
-        NGhq: [
-            function (require, module, exports) {
-                "use strict";
-                Object.defineProperty(exports, "__esModule", { value: !0 }), (exports.Octokit = void 0);
-                var e = require("universal-user-agent"),
-                    t = require("before-after-hook"),
-                    s = require("@octokit/request"),
-                    r = require("@octokit/graphql"),
-                    o = require("@octokit/auth-token");
-                const i = "3.2.4";
-                class n {
-                    constructor(n = {}) {
-                        const u = new t.Collection(),
-                            a = {
-                                baseUrl: s.request.endpoint.DEFAULTS.baseUrl,
-                                headers: {},
-                                request: Object.assign({}, n.request, { hook: u.bind(null, "request") }),
-                                mediaType: { previews: [], format: "" }
-                            };
-                        if (
-                            ((a.headers["user-agent"] = [n.userAgent, `octokit-core.js/${i} ${(0, e.getUserAgent)()}`]
-                                .filter(Boolean)
-                                .join(" ")),
-                            n.baseUrl && (a.baseUrl = n.baseUrl),
-                            n.previews && (a.mediaType.previews = n.previews),
-                            n.timeZone && (a.headers["time-zone"] = n.timeZone),
-                            (this.request = s.request.defaults(a)),
-                            (this.graphql = (0, r.withCustomRequest)(this.request).defaults(a)),
-                            (this.log = Object.assign(
-                                {
-                                    debug: () => {},
-                                    info: () => {},
-                                    warn: console.warn.bind(console),
-                                    error: console.error.bind(console)
-                                },
-                                n.log
-                            )),
-                            (this.hook = u),
-                            n.authStrategy)
-                        ) {
-                            const { authStrategy: e, ...t } = n,
-                                s = e(
-                                    Object.assign(
-                                        { request: this.request, log: this.log, octokit: this, octokitOptions: t },
-                                        n.auth
-                                    )
-                                );
-                            u.wrap("request", s.hook), (this.auth = s);
-                        } else if (n.auth) {
-                            const e = (0, o.createTokenAuth)(n.auth);
-                            u.wrap("request", e.hook), (this.auth = e);
-                        } else this.auth = async () => ({ type: "unauthenticated" });
-                        this.constructor.plugins.forEach((e) => {
-                            Object.assign(this, e(this, n));
-                        });
-                    }
-                    static defaults(e) {
-                        return class extends this {
-                            constructor(...t) {
-                                const s = t[0] || {};
-                                super(
-                                    "function" != typeof e
-                                        ? Object.assign(
-                                              {},
-                                              e,
-                                              s,
-                                              s.userAgent && e.userAgent
-                                                  ? { userAgent: `${s.userAgent} ${e.userAgent}` }
-                                                  : null
-                                          )
-                                        : e(s)
-                                );
-                            }
-                        };
-                    }
-                    static plugin(...e) {
-                        var t;
-                        const s = this.plugins;
-                        return ((t = class extends this {}).plugins = s.concat(e.filter((e) => !s.includes(e)))), t;
-                    }
-                }
-                (exports.Octokit = n), (n.VERSION = i), (n.plugins = []);
-            },
-            {
-                "universal-user-agent": "b17p",
-                "before-after-hook": "qNwR",
-                "@octokit/request": "xaJC",
-                "@octokit/graphql": "c9l2",
-                "@octokit/auth-token": "DHQV"
-            }
-        ],
-        ohOl: [
-            function (require, module, exports) {
-                "use strict";
-                Object.defineProperty(exports, "__esModule", { value: !0 }), (exports.requestLog = t);
-                const e = "1.0.2";
-                function t(e) {
-                    e.hook.wrap("request", (t, o) => {
-                        e.log.debug("request", o);
-                        const s = Date.now(),
-                            r = e.request.endpoint.parse(o),
-                            n = r.url.replace(o.baseUrl, "");
-                        return t(o)
-                            .then((t) => (e.log.info(`${r.method} ${n} - ${t.status} in ${Date.now() - s}ms`), t))
-                            .catch((t) => {
-                                throw (e.log.info(`${r.method} ${n} - ${t.status} in ${Date.now() - s}ms`), t);
-                            });
-                    });
-                }
-                t.VERSION = "1.0.2";
-            },
-            {}
-        ],
-        sTyu: [
-            function (require, module, exports) {
-                "use strict";
-                Object.defineProperty(exports, "__esModule", { value: !0 }),
-                    (exports.paginateRest = s),
-                    (exports.composePaginateRest = void 0);
-                const t = "2.6.2";
-                function e(t) {
-                    if (!("total_count" in t.data && !("url" in t.data))) return t;
-                    const e = t.data.incomplete_results,
-                        n = t.data.repository_selection,
-                        o = t.data.total_count;
-                    delete t.data.incomplete_results, delete t.data.repository_selection, delete t.data.total_count;
-                    const a = Object.keys(t.data)[0],
-                        r = t.data[a];
-                    return (
-                        (t.data = r),
-                        void 0 !== e && (t.data.incomplete_results = e),
-                        void 0 !== n && (t.data.repository_selection = n),
-                        (t.data.total_count = o),
-                        t
-                    );
-                }
-                function n(t, n, o) {
-                    const a = "function" == typeof n ? n.endpoint(o) : t.request.endpoint(n, o),
-                        r = "function" == typeof n ? n : t.request,
-                        s = a.method,
-                        i = a.headers;
-                    let u = a.url;
-                    return {
-                        [Symbol.asyncIterator]: () => ({
-                            async next() {
-                                if (!u) return { done: !0 };
-                                const t = e(await r({ method: s, url: u, headers: i }));
-                                return (
-                                    (u = ((t.headers.link || "").match(/<([^>]+)>;\s*rel="next"/) || [])[1]),
-                                    { value: t }
-                                );
-                            }
-                        })
-                    };
-                }
-                function o(t, e, o, r) {
-                    return (
-                        "function" == typeof o && ((r = o), (o = void 0)),
-                        a(t, [], n(t, e, o)[Symbol.asyncIterator](), r)
-                    );
-                }
-                function a(t, e, n, o) {
-                    return n.next().then((r) => {
-                        if (r.done) return e;
-                        let s = !1;
-                        return (
-                            (e = e.concat(
-                                o
-                                    ? o(r.value, function () {
-                                          s = !0;
-                                      })
-                                    : r.value.data
-                            )),
-                            s ? e : a(t, e, n, o)
-                        );
-                    });
-                }
-                const r = Object.assign(o, { iterator: n });
-                function s(t) {
-                    return { paginate: Object.assign(o.bind(null, t), { iterator: n.bind(null, t) }) };
-                }
-                (exports.composePaginateRest = r), (s.VERSION = "2.6.2");
-            },
-            {}
-        ],
-        TMrI: [
-            function (require, module, exports) {
-                "use strict";
-                Object.defineProperty(exports, "__esModule", { value: !0 }), (exports.restEndpointMethods = t);
-                const e = {
-                        actions: {
-                            addSelectedRepoToOrgSecret: [
-                                "PUT /orgs/{org}/actions/secrets/{secret_name}/repositories/{repository_id}"
-                            ],
-                            cancelWorkflowRun: ["POST /repos/{owner}/{repo}/actions/runs/{run_id}/cancel"],
-                            createOrUpdateOrgSecret: ["PUT /orgs/{org}/actions/secrets/{secret_name}"],
-                            createOrUpdateRepoSecret: ["PUT /repos/{owner}/{repo}/actions/secrets/{secret_name}"],
-                            createRegistrationTokenForOrg: ["POST /orgs/{org}/actions/runners/registration-token"],
-                            createRegistrationTokenForRepo: [
-                                "POST /repos/{owner}/{repo}/actions/runners/registration-token"
-                            ],
-                            createRemoveTokenForOrg: ["POST /orgs/{org}/actions/runners/remove-token"],
-                            createRemoveTokenForRepo: ["POST /repos/{owner}/{repo}/actions/runners/remove-token"],
-                            createWorkflowDispatch: [
-                                "POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches"
-                            ],
-                            deleteArtifact: ["DELETE /repos/{owner}/{repo}/actions/artifacts/{artifact_id}"],
-                            deleteOrgSecret: ["DELETE /orgs/{org}/actions/secrets/{secret_name}"],
-                            deleteRepoSecret: ["DELETE /repos/{owner}/{repo}/actions/secrets/{secret_name}"],
-                            deleteSelfHostedRunnerFromOrg: ["DELETE /orgs/{org}/actions/runners/{runner_id}"],
-                            deleteSelfHostedRunnerFromRepo: [
-                                "DELETE /repos/{owner}/{repo}/actions/runners/{runner_id}"
-                            ],
-                            deleteWorkflowRun: ["DELETE /repos/{owner}/{repo}/actions/runs/{run_id}"],
-                            deleteWorkflowRunLogs: ["DELETE /repos/{owner}/{repo}/actions/runs/{run_id}/logs"],
-                            disableSelectedRepositoryGithubActionsOrganization: [
-                                "DELETE /orgs/{org}/actions/permissions/repositories/{repository_id}"
-                            ],
-                            disableWorkflow: ["PUT /repos/{owner}/{repo}/actions/workflows/{workflow_id}/disable"],
-                            downloadArtifact: [
-                                "GET /repos/{owner}/{repo}/actions/artifacts/{artifact_id}/{archive_format}"
-                            ],
-                            downloadJobLogsForWorkflowRun: ["GET /repos/{owner}/{repo}/actions/jobs/{job_id}/logs"],
-                            downloadWorkflowRunLogs: ["GET /repos/{owner}/{repo}/actions/runs/{run_id}/logs"],
-                            enableSelectedRepositoryGithubActionsOrganization: [
-                                "PUT /orgs/{org}/actions/permissions/repositories/{repository_id}"
-                            ],
-                            enableWorkflow: ["PUT /repos/{owner}/{repo}/actions/workflows/{workflow_id}/enable"],
-                            getAllowedActionsOrganization: ["GET /orgs/{org}/actions/permissions/selected-actions"],
-                            getAllowedActionsRepository: [
-                                "GET /repos/{owner}/{repo}/actions/permissions/selected-actions"
-                            ],
-                            getArtifact: ["GET /repos/{owner}/{repo}/actions/artifacts/{artifact_id}"],
-                            getGithubActionsPermissionsOrganization: ["GET /orgs/{org}/actions/permissions"],
-                            getGithubActionsPermissionsRepository: ["GET /repos/{owner}/{repo}/actions/permissions"],
-                            getJobForWorkflowRun: ["GET /repos/{owner}/{repo}/actions/jobs/{job_id}"],
-                            getOrgPublicKey: ["GET /orgs/{org}/actions/secrets/public-key"],
-                            getOrgSecret: ["GET /orgs/{org}/actions/secrets/{secret_name}"],
-                            getRepoPermissions: [
-                                "GET /repos/{owner}/{repo}/actions/permissions",
-                                {},
-                                { renamed: ["actions", "getGithubActionsPermissionsRepository"] }
-                            ],
-                            getRepoPublicKey: ["GET /repos/{owner}/{repo}/actions/secrets/public-key"],
-                            getRepoSecret: ["GET /repos/{owner}/{repo}/actions/secrets/{secret_name}"],
-                            getSelfHostedRunnerForOrg: ["GET /orgs/{org}/actions/runners/{runner_id}"],
-                            getSelfHostedRunnerForRepo: ["GET /repos/{owner}/{repo}/actions/runners/{runner_id}"],
-                            getWorkflow: ["GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}"],
-                            getWorkflowRun: ["GET /repos/{owner}/{repo}/actions/runs/{run_id}"],
-                            getWorkflowRunUsage: ["GET /repos/{owner}/{repo}/actions/runs/{run_id}/timing"],
-                            getWorkflowUsage: ["GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}/timing"],
-                            listArtifactsForRepo: ["GET /repos/{owner}/{repo}/actions/artifacts"],
-                            listJobsForWorkflowRun: ["GET /repos/{owner}/{repo}/actions/runs/{run_id}/jobs"],
-                            listOrgSecrets: ["GET /orgs/{org}/actions/secrets"],
-                            listRepoSecrets: ["GET /repos/{owner}/{repo}/actions/secrets"],
-                            listRepoWorkflows: ["GET /repos/{owner}/{repo}/actions/workflows"],
-                            listRunnerApplicationsForOrg: ["GET /orgs/{org}/actions/runners/downloads"],
-                            listRunnerApplicationsForRepo: ["GET /repos/{owner}/{repo}/actions/runners/downloads"],
-                            listSelectedReposForOrgSecret: [
-                                "GET /orgs/{org}/actions/secrets/{secret_name}/repositories"
-                            ],
-                            listSelectedRepositoriesEnabledGithubActionsOrganization: [
-                                "GET /orgs/{org}/actions/permissions/repositories"
-                            ],
-                            listSelfHostedRunnersForOrg: ["GET /orgs/{org}/actions/runners"],
-                            listSelfHostedRunnersForRepo: ["GET /repos/{owner}/{repo}/actions/runners"],
-                            listWorkflowRunArtifacts: ["GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts"],
-                            listWorkflowRuns: ["GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs"],
-                            listWorkflowRunsForRepo: ["GET /repos/{owner}/{repo}/actions/runs"],
-                            reRunWorkflow: ["POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun"],
-                            removeSelectedRepoFromOrgSecret: [
-                                "DELETE /orgs/{org}/actions/secrets/{secret_name}/repositories/{repository_id}"
-                            ],
-                            setAllowedActionsOrganization: ["PUT /orgs/{org}/actions/permissions/selected-actions"],
-                            setAllowedActionsRepository: [
-                                "PUT /repos/{owner}/{repo}/actions/permissions/selected-actions"
-                            ],
-                            setGithubActionsPermissionsOrganization: ["PUT /orgs/{org}/actions/permissions"],
-                            setGithubActionsPermissionsRepository: ["PUT /repos/{owner}/{repo}/actions/permissions"],
-                            setSelectedReposForOrgSecret: [
-                                "PUT /orgs/{org}/actions/secrets/{secret_name}/repositories"
-                            ],
-                            setSelectedRepositoriesEnabledGithubActionsOrganization: [
-                                "PUT /orgs/{org}/actions/permissions/repositories"
-                            ]
-                        },
-                        activity: {
-                            checkRepoIsStarredByAuthenticatedUser: ["GET /user/starred/{owner}/{repo}"],
-                            deleteRepoSubscription: ["DELETE /repos/{owner}/{repo}/subscription"],
-                            deleteThreadSubscription: ["DELETE /notifications/threads/{thread_id}/subscription"],
-                            getFeeds: ["GET /feeds"],
-                            getRepoSubscription: ["GET /repos/{owner}/{repo}/subscription"],
-                            getThread: ["GET /notifications/threads/{thread_id}"],
-                            getThreadSubscriptionForAuthenticatedUser: [
-                                "GET /notifications/threads/{thread_id}/subscription"
-                            ],
-                            listEventsForAuthenticatedUser: ["GET /users/{username}/events"],
-                            listNotificationsForAuthenticatedUser: ["GET /notifications"],
-                            listOrgEventsForAuthenticatedUser: ["GET /users/{username}/events/orgs/{org}"],
-                            listPublicEvents: ["GET /events"],
-                            listPublicEventsForRepoNetwork: ["GET /networks/{owner}/{repo}/events"],
-                            listPublicEventsForUser: ["GET /users/{username}/events/public"],
-                            listPublicOrgEvents: ["GET /orgs/{org}/events"],
-                            listReceivedEventsForUser: ["GET /users/{username}/received_events"],
-                            listReceivedPublicEventsForUser: ["GET /users/{username}/received_events/public"],
-                            listRepoEvents: ["GET /repos/{owner}/{repo}/events"],
-                            listRepoNotificationsForAuthenticatedUser: ["GET /repos/{owner}/{repo}/notifications"],
-                            listReposStarredByAuthenticatedUser: ["GET /user/starred"],
-                            listReposStarredByUser: ["GET /users/{username}/starred"],
-                            listReposWatchedByUser: ["GET /users/{username}/subscriptions"],
-                            listStargazersForRepo: ["GET /repos/{owner}/{repo}/stargazers"],
-                            listWatchedReposForAuthenticatedUser: ["GET /user/subscriptions"],
-                            listWatchersForRepo: ["GET /repos/{owner}/{repo}/subscribers"],
-                            markNotificationsAsRead: ["PUT /notifications"],
-                            markRepoNotificationsAsRead: ["PUT /repos/{owner}/{repo}/notifications"],
-                            markThreadAsRead: ["PATCH /notifications/threads/{thread_id}"],
-                            setRepoSubscription: ["PUT /repos/{owner}/{repo}/subscription"],
-                            setThreadSubscription: ["PUT /notifications/threads/{thread_id}/subscription"],
-                            starRepoForAuthenticatedUser: ["PUT /user/starred/{owner}/{repo}"],
-                            unstarRepoForAuthenticatedUser: ["DELETE /user/starred/{owner}/{repo}"]
-                        },
-                        apps: {
-                            addRepoToInstallation: [
-                                "PUT /user/installations/{installation_id}/repositories/{repository_id}"
-                            ],
-                            checkToken: ["POST /applications/{client_id}/token"],
-                            createContentAttachment: [
-                                "POST /content_references/{content_reference_id}/attachments",
-                                { mediaType: { previews: ["corsair"] } }
-                            ],
-                            createFromManifest: ["POST /app-manifests/{code}/conversions"],
-                            createInstallationAccessToken: ["POST /app/installations/{installation_id}/access_tokens"],
-                            deleteAuthorization: ["DELETE /applications/{client_id}/grant"],
-                            deleteInstallation: ["DELETE /app/installations/{installation_id}"],
-                            deleteToken: ["DELETE /applications/{client_id}/token"],
-                            getAuthenticated: ["GET /app"],
-                            getBySlug: ["GET /apps/{app_slug}"],
-                            getInstallation: ["GET /app/installations/{installation_id}"],
-                            getOrgInstallation: ["GET /orgs/{org}/installation"],
-                            getRepoInstallation: ["GET /repos/{owner}/{repo}/installation"],
-                            getSubscriptionPlanForAccount: ["GET /marketplace_listing/accounts/{account_id}"],
-                            getSubscriptionPlanForAccountStubbed: [
-                                "GET /marketplace_listing/stubbed/accounts/{account_id}"
-                            ],
-                            getUserInstallation: ["GET /users/{username}/installation"],
-                            getWebhookConfigForApp: ["GET /app/hook/config"],
-                            listAccountsForPlan: ["GET /marketplace_listing/plans/{plan_id}/accounts"],
-                            listAccountsForPlanStubbed: ["GET /marketplace_listing/stubbed/plans/{plan_id}/accounts"],
-                            listInstallationReposForAuthenticatedUser: [
-                                "GET /user/installations/{installation_id}/repositories"
-                            ],
-                            listInstallations: ["GET /app/installations"],
-                            listInstallationsForAuthenticatedUser: ["GET /user/installations"],
-                            listPlans: ["GET /marketplace_listing/plans"],
-                            listPlansStubbed: ["GET /marketplace_listing/stubbed/plans"],
-                            listReposAccessibleToInstallation: ["GET /installation/repositories"],
-                            listSubscriptionsForAuthenticatedUser: ["GET /user/marketplace_purchases"],
-                            listSubscriptionsForAuthenticatedUserStubbed: ["GET /user/marketplace_purchases/stubbed"],
-                            removeRepoFromInstallation: [
-                                "DELETE /user/installations/{installation_id}/repositories/{repository_id}"
-                            ],
-                            resetToken: ["PATCH /applications/{client_id}/token"],
-                            revokeInstallationAccessToken: ["DELETE /installation/token"],
-                            suspendInstallation: ["PUT /app/installations/{installation_id}/suspended"],
-                            unsuspendInstallation: ["DELETE /app/installations/{installation_id}/suspended"],
-                            updateWebhookConfigForApp: ["PATCH /app/hook/config"]
-                        },
-                        billing: {
-                            getGithubActionsBillingOrg: ["GET /orgs/{org}/settings/billing/actions"],
-                            getGithubActionsBillingUser: ["GET /users/{username}/settings/billing/actions"],
-                            getGithubPackagesBillingOrg: ["GET /orgs/{org}/settings/billing/packages"],
-                            getGithubPackagesBillingUser: ["GET /users/{username}/settings/billing/packages"],
-                            getSharedStorageBillingOrg: ["GET /orgs/{org}/settings/billing/shared-storage"],
-                            getSharedStorageBillingUser: ["GET /users/{username}/settings/billing/shared-storage"]
-                        },
-                        checks: {
-                            create: ["POST /repos/{owner}/{repo}/check-runs"],
-                            createSuite: ["POST /repos/{owner}/{repo}/check-suites"],
-                            get: ["GET /repos/{owner}/{repo}/check-runs/{check_run_id}"],
-                            getSuite: ["GET /repos/{owner}/{repo}/check-suites/{check_suite_id}"],
-                            listAnnotations: ["GET /repos/{owner}/{repo}/check-runs/{check_run_id}/annotations"],
-                            listForRef: ["GET /repos/{owner}/{repo}/commits/{ref}/check-runs"],
-                            listForSuite: ["GET /repos/{owner}/{repo}/check-suites/{check_suite_id}/check-runs"],
-                            listSuitesForRef: ["GET /repos/{owner}/{repo}/commits/{ref}/check-suites"],
-                            rerequestSuite: ["POST /repos/{owner}/{repo}/check-suites/{check_suite_id}/rerequest"],
-                            setSuitesPreferences: ["PATCH /repos/{owner}/{repo}/check-suites/preferences"],
-                            update: ["PATCH /repos/{owner}/{repo}/check-runs/{check_run_id}"]
-                        },
-                        codeScanning: {
-                            getAlert: [
-                                "GET /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}",
-                                {},
-                                { renamedParameters: { alert_id: "alert_number" } }
-                            ],
-                            listAlertsForRepo: ["GET /repos/{owner}/{repo}/code-scanning/alerts"],
-                            listRecentAnalyses: ["GET /repos/{owner}/{repo}/code-scanning/analyses"],
-                            updateAlert: ["PATCH /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}"],
-                            uploadSarif: ["POST /repos/{owner}/{repo}/code-scanning/sarifs"]
-                        },
-                        codesOfConduct: {
-                            getAllCodesOfConduct: [
-                                "GET /codes_of_conduct",
-                                { mediaType: { previews: ["scarlet-witch"] } }
-                            ],
-                            getConductCode: [
-                                "GET /codes_of_conduct/{key}",
-                                { mediaType: { previews: ["scarlet-witch"] } }
-                            ],
-                            getForRepo: [
-                                "GET /repos/{owner}/{repo}/community/code_of_conduct",
-                                { mediaType: { previews: ["scarlet-witch"] } }
-                            ]
-                        },
-                        emojis: { get: ["GET /emojis"] },
-                        enterpriseAdmin: {
-                            disableSelectedOrganizationGithubActionsEnterprise: [
-                                "DELETE /enterprises/{enterprise}/actions/permissions/organizations/{org_id}"
-                            ],
-                            enableSelectedOrganizationGithubActionsEnterprise: [
-                                "PUT /enterprises/{enterprise}/actions/permissions/organizations/{org_id}"
-                            ],
-                            getAllowedActionsEnterprise: [
-                                "GET /enterprises/{enterprise}/actions/permissions/selected-actions"
-                            ],
-                            getGithubActionsPermissionsEnterprise: [
-                                "GET /enterprises/{enterprise}/actions/permissions"
-                            ],
-                            listSelectedOrganizationsEnabledGithubActionsEnterprise: [
-                                "GET /enterprises/{enterprise}/actions/permissions/organizations"
-                            ],
-                            setAllowedActionsEnterprise: [
-                                "PUT /enterprises/{enterprise}/actions/permissions/selected-actions"
-                            ],
-                            setGithubActionsPermissionsEnterprise: [
-                                "PUT /enterprises/{enterprise}/actions/permissions"
-                            ],
-                            setSelectedOrganizationsEnabledGithubActionsEnterprise: [
-                                "PUT /enterprises/{enterprise}/actions/permissions/organizations"
-                            ]
-                        },
-                        gists: {
-                            checkIsStarred: ["GET /gists/{gist_id}/star"],
-                            create: ["POST /gists"],
-                            createComment: ["POST /gists/{gist_id}/comments"],
-                            delete: ["DELETE /gists/{gist_id}"],
-                            deleteComment: ["DELETE /gists/{gist_id}/comments/{comment_id}"],
-                            fork: ["POST /gists/{gist_id}/forks"],
-                            get: ["GET /gists/{gist_id}"],
-                            getComment: ["GET /gists/{gist_id}/comments/{comment_id}"],
-                            getRevision: ["GET /gists/{gist_id}/{sha}"],
-                            list: ["GET /gists"],
-                            listComments: ["GET /gists/{gist_id}/comments"],
-                            listCommits: ["GET /gists/{gist_id}/commits"],
-                            listForUser: ["GET /users/{username}/gists"],
-                            listForks: ["GET /gists/{gist_id}/forks"],
-                            listPublic: ["GET /gists/public"],
-                            listStarred: ["GET /gists/starred"],
-                            star: ["PUT /gists/{gist_id}/star"],
-                            unstar: ["DELETE /gists/{gist_id}/star"],
-                            update: ["PATCH /gists/{gist_id}"],
-                            updateComment: ["PATCH /gists/{gist_id}/comments/{comment_id}"]
-                        },
-                        git: {
-                            createBlob: ["POST /repos/{owner}/{repo}/git/blobs"],
-                            createCommit: ["POST /repos/{owner}/{repo}/git/commits"],
-                            createRef: ["POST /repos/{owner}/{repo}/git/refs"],
-                            createTag: ["POST /repos/{owner}/{repo}/git/tags"],
-                            createTree: ["POST /repos/{owner}/{repo}/git/trees"],
-                            deleteRef: ["DELETE /repos/{owner}/{repo}/git/refs/{ref}"],
-                            getBlob: ["GET /repos/{owner}/{repo}/git/blobs/{file_sha}"],
-                            getCommit: ["GET /repos/{owner}/{repo}/git/commits/{commit_sha}"],
-                            getRef: ["GET /repos/{owner}/{repo}/git/ref/{ref}"],
-                            getTag: ["GET /repos/{owner}/{repo}/git/tags/{tag_sha}"],
-                            getTree: ["GET /repos/{owner}/{repo}/git/trees/{tree_sha}"],
-                            listMatchingRefs: ["GET /repos/{owner}/{repo}/git/matching-refs/{ref}"],
-                            updateRef: ["PATCH /repos/{owner}/{repo}/git/refs/{ref}"]
-                        },
-                        gitignore: {
-                            getAllTemplates: ["GET /gitignore/templates"],
-                            getTemplate: ["GET /gitignore/templates/{name}"]
-                        },
-                        interactions: {
-                            getRestrictionsForOrg: ["GET /orgs/{org}/interaction-limits"],
-                            getRestrictionsForRepo: ["GET /repos/{owner}/{repo}/interaction-limits"],
-                            getRestrictionsForYourPublicRepos: ["GET /user/interaction-limits"],
-                            removeRestrictionsForOrg: ["DELETE /orgs/{org}/interaction-limits"],
-                            removeRestrictionsForRepo: ["DELETE /repos/{owner}/{repo}/interaction-limits"],
-                            removeRestrictionsForYourPublicRepos: ["DELETE /user/interaction-limits"],
-                            setRestrictionsForOrg: ["PUT /orgs/{org}/interaction-limits"],
-                            setRestrictionsForRepo: ["PUT /repos/{owner}/{repo}/interaction-limits"],
-                            setRestrictionsForYourPublicRepos: ["PUT /user/interaction-limits"]
-                        },
-                        issues: {
-                            addAssignees: ["POST /repos/{owner}/{repo}/issues/{issue_number}/assignees"],
-                            addLabels: ["POST /repos/{owner}/{repo}/issues/{issue_number}/labels"],
-                            checkUserCanBeAssigned: ["GET /repos/{owner}/{repo}/assignees/{assignee}"],
-                            create: ["POST /repos/{owner}/{repo}/issues"],
-                            createComment: ["POST /repos/{owner}/{repo}/issues/{issue_number}/comments"],
-                            createLabel: ["POST /repos/{owner}/{repo}/labels"],
-                            createMilestone: ["POST /repos/{owner}/{repo}/milestones"],
-                            deleteComment: ["DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}"],
-                            deleteLabel: ["DELETE /repos/{owner}/{repo}/labels/{name}"],
-                            deleteMilestone: ["DELETE /repos/{owner}/{repo}/milestones/{milestone_number}"],
-                            get: ["GET /repos/{owner}/{repo}/issues/{issue_number}"],
-                            getComment: ["GET /repos/{owner}/{repo}/issues/comments/{comment_id}"],
-                            getEvent: ["GET /repos/{owner}/{repo}/issues/events/{event_id}"],
-                            getLabel: ["GET /repos/{owner}/{repo}/labels/{name}"],
-                            getMilestone: ["GET /repos/{owner}/{repo}/milestones/{milestone_number}"],
-                            list: ["GET /issues"],
-                            listAssignees: ["GET /repos/{owner}/{repo}/assignees"],
-                            listComments: ["GET /repos/{owner}/{repo}/issues/{issue_number}/comments"],
-                            listCommentsForRepo: ["GET /repos/{owner}/{repo}/issues/comments"],
-                            listEvents: ["GET /repos/{owner}/{repo}/issues/{issue_number}/events"],
-                            listEventsForRepo: ["GET /repos/{owner}/{repo}/issues/events"],
-                            listEventsForTimeline: [
-                                "GET /repos/{owner}/{repo}/issues/{issue_number}/timeline",
-                                { mediaType: { previews: ["mockingbird"] } }
-                            ],
-                            listForAuthenticatedUser: ["GET /user/issues"],
-                            listForOrg: ["GET /orgs/{org}/issues"],
-                            listForRepo: ["GET /repos/{owner}/{repo}/issues"],
-                            listLabelsForMilestone: ["GET /repos/{owner}/{repo}/milestones/{milestone_number}/labels"],
-                            listLabelsForRepo: ["GET /repos/{owner}/{repo}/labels"],
-                            listLabelsOnIssue: ["GET /repos/{owner}/{repo}/issues/{issue_number}/labels"],
-                            listMilestones: ["GET /repos/{owner}/{repo}/milestones"],
-                            lock: ["PUT /repos/{owner}/{repo}/issues/{issue_number}/lock"],
-                            removeAllLabels: ["DELETE /repos/{owner}/{repo}/issues/{issue_number}/labels"],
-                            removeAssignees: ["DELETE /repos/{owner}/{repo}/issues/{issue_number}/assignees"],
-                            removeLabel: ["DELETE /repos/{owner}/{repo}/issues/{issue_number}/labels/{name}"],
-                            setLabels: ["PUT /repos/{owner}/{repo}/issues/{issue_number}/labels"],
-                            unlock: ["DELETE /repos/{owner}/{repo}/issues/{issue_number}/lock"],
-                            update: ["PATCH /repos/{owner}/{repo}/issues/{issue_number}"],
-                            updateComment: ["PATCH /repos/{owner}/{repo}/issues/comments/{comment_id}"],
-                            updateLabel: ["PATCH /repos/{owner}/{repo}/labels/{name}"],
-                            updateMilestone: ["PATCH /repos/{owner}/{repo}/milestones/{milestone_number}"]
-                        },
-                        licenses: {
-                            get: ["GET /licenses/{license}"],
-                            getAllCommonlyUsed: ["GET /licenses"],
-                            getForRepo: ["GET /repos/{owner}/{repo}/license"]
-                        },
-                        markdown: {
-                            render: ["POST /markdown"],
-                            renderRaw: [
-                                "POST /markdown/raw",
-                                { headers: { "content-type": "text/plain; charset=utf-8" } }
-                            ]
-                        },
-                        meta: {
-                            get: ["GET /meta"],
-                            getOctocat: ["GET /octocat"],
-                            getZen: ["GET /zen"],
-                            root: ["GET /"]
-                        },
-                        migrations: {
-                            cancelImport: ["DELETE /repos/{owner}/{repo}/import"],
-                            deleteArchiveForAuthenticatedUser: [
-                                "DELETE /user/migrations/{migration_id}/archive",
-                                { mediaType: { previews: ["wyandotte"] } }
-                            ],
-                            deleteArchiveForOrg: [
-                                "DELETE /orgs/{org}/migrations/{migration_id}/archive",
-                                { mediaType: { previews: ["wyandotte"] } }
-                            ],
-                            downloadArchiveForOrg: [
-                                "GET /orgs/{org}/migrations/{migration_id}/archive",
-                                { mediaType: { previews: ["wyandotte"] } }
-                            ],
-                            getArchiveForAuthenticatedUser: [
-                                "GET /user/migrations/{migration_id}/archive",
-                                { mediaType: { previews: ["wyandotte"] } }
-                            ],
-                            getCommitAuthors: ["GET /repos/{owner}/{repo}/import/authors"],
-                            getImportStatus: ["GET /repos/{owner}/{repo}/import"],
-                            getLargeFiles: ["GET /repos/{owner}/{repo}/import/large_files"],
-                            getStatusForAuthenticatedUser: [
-                                "GET /user/migrations/{migration_id}",
-                                { mediaType: { previews: ["wyandotte"] } }
-                            ],
-                            getStatusForOrg: [
-                                "GET /orgs/{org}/migrations/{migration_id}",
-                                { mediaType: { previews: ["wyandotte"] } }
-                            ],
-                            listForAuthenticatedUser: [
-                                "GET /user/migrations",
-                                { mediaType: { previews: ["wyandotte"] } }
-                            ],
-                            listForOrg: ["GET /orgs/{org}/migrations", { mediaType: { previews: ["wyandotte"] } }],
-                            listReposForOrg: [
-                                "GET /orgs/{org}/migrations/{migration_id}/repositories",
-                                { mediaType: { previews: ["wyandotte"] } }
-                            ],
-                            listReposForUser: [
-                                "GET /user/migrations/{migration_id}/repositories",
-                                { mediaType: { previews: ["wyandotte"] } }
-                            ],
-                            mapCommitAuthor: ["PATCH /repos/{owner}/{repo}/import/authors/{author_id}"],
-                            setLfsPreference: ["PATCH /repos/{owner}/{repo}/import/lfs"],
-                            startForAuthenticatedUser: ["POST /user/migrations"],
-                            startForOrg: ["POST /orgs/{org}/migrations"],
-                            startImport: ["PUT /repos/{owner}/{repo}/import"],
-                            unlockRepoForAuthenticatedUser: [
-                                "DELETE /user/migrations/{migration_id}/repos/{repo_name}/lock",
-                                { mediaType: { previews: ["wyandotte"] } }
-                            ],
-                            unlockRepoForOrg: [
-                                "DELETE /orgs/{org}/migrations/{migration_id}/repos/{repo_name}/lock",
-                                { mediaType: { previews: ["wyandotte"] } }
-                            ],
-                            updateImport: ["PATCH /repos/{owner}/{repo}/import"]
-                        },
-                        orgs: {
-                            blockUser: ["PUT /orgs/{org}/blocks/{username}"],
-                            checkBlockedUser: ["GET /orgs/{org}/blocks/{username}"],
-                            checkMembershipForUser: ["GET /orgs/{org}/members/{username}"],
-                            checkPublicMembershipForUser: ["GET /orgs/{org}/public_members/{username}"],
-                            convertMemberToOutsideCollaborator: ["PUT /orgs/{org}/outside_collaborators/{username}"],
-                            createInvitation: ["POST /orgs/{org}/invitations"],
-                            createWebhook: ["POST /orgs/{org}/hooks"],
-                            deleteWebhook: ["DELETE /orgs/{org}/hooks/{hook_id}"],
-                            get: ["GET /orgs/{org}"],
-                            getMembershipForAuthenticatedUser: ["GET /user/memberships/orgs/{org}"],
-                            getMembershipForUser: ["GET /orgs/{org}/memberships/{username}"],
-                            getWebhook: ["GET /orgs/{org}/hooks/{hook_id}"],
-                            getWebhookConfigForOrg: ["GET /orgs/{org}/hooks/{hook_id}/config"],
-                            list: ["GET /organizations"],
-                            listAppInstallations: ["GET /orgs/{org}/installations"],
-                            listBlockedUsers: ["GET /orgs/{org}/blocks"],
-                            listForAuthenticatedUser: ["GET /user/orgs"],
-                            listForUser: ["GET /users/{username}/orgs"],
-                            listInvitationTeams: ["GET /orgs/{org}/invitations/{invitation_id}/teams"],
-                            listMembers: ["GET /orgs/{org}/members"],
-                            listMembershipsForAuthenticatedUser: ["GET /user/memberships/orgs"],
-                            listOutsideCollaborators: ["GET /orgs/{org}/outside_collaborators"],
-                            listPendingInvitations: ["GET /orgs/{org}/invitations"],
-                            listPublicMembers: ["GET /orgs/{org}/public_members"],
-                            listWebhooks: ["GET /orgs/{org}/hooks"],
-                            pingWebhook: ["POST /orgs/{org}/hooks/{hook_id}/pings"],
-                            removeMember: ["DELETE /orgs/{org}/members/{username}"],
-                            removeMembershipForUser: ["DELETE /orgs/{org}/memberships/{username}"],
-                            removeOutsideCollaborator: ["DELETE /orgs/{org}/outside_collaborators/{username}"],
-                            removePublicMembershipForAuthenticatedUser: [
-                                "DELETE /orgs/{org}/public_members/{username}"
-                            ],
-                            setMembershipForUser: ["PUT /orgs/{org}/memberships/{username}"],
-                            setPublicMembershipForAuthenticatedUser: ["PUT /orgs/{org}/public_members/{username}"],
-                            unblockUser: ["DELETE /orgs/{org}/blocks/{username}"],
-                            update: ["PATCH /orgs/{org}"],
-                            updateMembershipForAuthenticatedUser: ["PATCH /user/memberships/orgs/{org}"],
-                            updateWebhook: ["PATCH /orgs/{org}/hooks/{hook_id}"],
-                            updateWebhookConfigForOrg: ["PATCH /orgs/{org}/hooks/{hook_id}/config"]
-                        },
-                        projects: {
-                            addCollaborator: [
-                                "PUT /projects/{project_id}/collaborators/{username}",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            createCard: [
-                                "POST /projects/columns/{column_id}/cards",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            createColumn: [
-                                "POST /projects/{project_id}/columns",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            createForAuthenticatedUser: [
-                                "POST /user/projects",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            createForOrg: ["POST /orgs/{org}/projects", { mediaType: { previews: ["inertia"] } }],
-                            createForRepo: [
-                                "POST /repos/{owner}/{repo}/projects",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            delete: ["DELETE /projects/{project_id}", { mediaType: { previews: ["inertia"] } }],
-                            deleteCard: [
-                                "DELETE /projects/columns/cards/{card_id}",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            deleteColumn: [
-                                "DELETE /projects/columns/{column_id}",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            get: ["GET /projects/{project_id}", { mediaType: { previews: ["inertia"] } }],
-                            getCard: [
-                                "GET /projects/columns/cards/{card_id}",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            getColumn: ["GET /projects/columns/{column_id}", { mediaType: { previews: ["inertia"] } }],
-                            getPermissionForUser: [
-                                "GET /projects/{project_id}/collaborators/{username}/permission",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            listCards: [
-                                "GET /projects/columns/{column_id}/cards",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            listCollaborators: [
-                                "GET /projects/{project_id}/collaborators",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            listColumns: [
-                                "GET /projects/{project_id}/columns",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            listForOrg: ["GET /orgs/{org}/projects", { mediaType: { previews: ["inertia"] } }],
-                            listForRepo: [
-                                "GET /repos/{owner}/{repo}/projects",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            listForUser: ["GET /users/{username}/projects", { mediaType: { previews: ["inertia"] } }],
-                            moveCard: [
-                                "POST /projects/columns/cards/{card_id}/moves",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            moveColumn: [
-                                "POST /projects/columns/{column_id}/moves",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            removeCollaborator: [
-                                "DELETE /projects/{project_id}/collaborators/{username}",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            update: ["PATCH /projects/{project_id}", { mediaType: { previews: ["inertia"] } }],
-                            updateCard: [
-                                "PATCH /projects/columns/cards/{card_id}",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            updateColumn: [
-                                "PATCH /projects/columns/{column_id}",
-                                { mediaType: { previews: ["inertia"] } }
-                            ]
-                        },
-                        pulls: {
-                            checkIfMerged: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/merge"],
-                            create: ["POST /repos/{owner}/{repo}/pulls"],
-                            createReplyForReviewComment: [
-                                "POST /repos/{owner}/{repo}/pulls/{pull_number}/comments/{comment_id}/replies"
-                            ],
-                            createReview: ["POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews"],
-                            createReviewComment: ["POST /repos/{owner}/{repo}/pulls/{pull_number}/comments"],
-                            deletePendingReview: [
-                                "DELETE /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}"
-                            ],
-                            deleteReviewComment: ["DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}"],
-                            dismissReview: [
-                                "PUT /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/dismissals"
-                            ],
-                            get: ["GET /repos/{owner}/{repo}/pulls/{pull_number}"],
-                            getReview: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}"],
-                            getReviewComment: ["GET /repos/{owner}/{repo}/pulls/comments/{comment_id}"],
-                            list: ["GET /repos/{owner}/{repo}/pulls"],
-                            listCommentsForReview: [
-                                "GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/comments"
-                            ],
-                            listCommits: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/commits"],
-                            listFiles: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/files"],
-                            listRequestedReviewers: [
-                                "GET /repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers"
-                            ],
-                            listReviewComments: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/comments"],
-                            listReviewCommentsForRepo: ["GET /repos/{owner}/{repo}/pulls/comments"],
-                            listReviews: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews"],
-                            merge: ["PUT /repos/{owner}/{repo}/pulls/{pull_number}/merge"],
-                            removeRequestedReviewers: [
-                                "DELETE /repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers"
-                            ],
-                            requestReviewers: ["POST /repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers"],
-                            submitReview: ["POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/events"],
-                            update: ["PATCH /repos/{owner}/{repo}/pulls/{pull_number}"],
-                            updateBranch: [
-                                "PUT /repos/{owner}/{repo}/pulls/{pull_number}/update-branch",
-                                { mediaType: { previews: ["lydian"] } }
-                            ],
-                            updateReview: ["PUT /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}"],
-                            updateReviewComment: ["PATCH /repos/{owner}/{repo}/pulls/comments/{comment_id}"]
-                        },
-                        rateLimit: { get: ["GET /rate_limit"] },
-                        reactions: {
-                            createForCommitComment: [
-                                "POST /repos/{owner}/{repo}/comments/{comment_id}/reactions",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ],
-                            createForIssue: [
-                                "POST /repos/{owner}/{repo}/issues/{issue_number}/reactions",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ],
-                            createForIssueComment: [
-                                "POST /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ],
-                            createForPullRequestReviewComment: [
-                                "POST /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ],
-                            createForTeamDiscussionCommentInOrg: [
-                                "POST /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}/reactions",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ],
-                            createForTeamDiscussionInOrg: [
-                                "POST /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/reactions",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ],
-                            deleteForCommitComment: [
-                                "DELETE /repos/{owner}/{repo}/comments/{comment_id}/reactions/{reaction_id}",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ],
-                            deleteForIssue: [
-                                "DELETE /repos/{owner}/{repo}/issues/{issue_number}/reactions/{reaction_id}",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ],
-                            deleteForIssueComment: [
-                                "DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions/{reaction_id}",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ],
-                            deleteForPullRequestComment: [
-                                "DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions/{reaction_id}",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ],
-                            deleteForTeamDiscussion: [
-                                "DELETE /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/reactions/{reaction_id}",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ],
-                            deleteForTeamDiscussionComment: [
-                                "DELETE /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}/reactions/{reaction_id}",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ],
-                            deleteLegacy: [
-                                "DELETE /reactions/{reaction_id}",
-                                { mediaType: { previews: ["squirrel-girl"] } },
-                                {
-                                    deprecated:
-                                        "octokit.reactions.deleteLegacy() is deprecated, see https://docs.github.com/v3/reactions/#delete-a-reaction-legacy"
-                                }
-                            ],
-                            listForCommitComment: [
-                                "GET /repos/{owner}/{repo}/comments/{comment_id}/reactions",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ],
-                            listForIssue: [
-                                "GET /repos/{owner}/{repo}/issues/{issue_number}/reactions",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ],
-                            listForIssueComment: [
-                                "GET /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ],
-                            listForPullRequestReviewComment: [
-                                "GET /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ],
-                            listForTeamDiscussionCommentInOrg: [
-                                "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}/reactions",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ],
-                            listForTeamDiscussionInOrg: [
-                                "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/reactions",
-                                { mediaType: { previews: ["squirrel-girl"] } }
-                            ]
-                        },
-                        repos: {
-                            acceptInvitation: ["PATCH /user/repository_invitations/{invitation_id}"],
-                            addAppAccessRestrictions: [
-                                "POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps",
-                                {},
-                                { mapToData: "apps" }
-                            ],
-                            addCollaborator: ["PUT /repos/{owner}/{repo}/collaborators/{username}"],
-                            addStatusCheckContexts: [
-                                "POST /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts",
-                                {},
-                                { mapToData: "contexts" }
-                            ],
-                            addTeamAccessRestrictions: [
-                                "POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams",
-                                {},
-                                { mapToData: "teams" }
-                            ],
-                            addUserAccessRestrictions: [
-                                "POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users",
-                                {},
-                                { mapToData: "users" }
-                            ],
-                            checkCollaborator: ["GET /repos/{owner}/{repo}/collaborators/{username}"],
-                            checkVulnerabilityAlerts: [
-                                "GET /repos/{owner}/{repo}/vulnerability-alerts",
-                                { mediaType: { previews: ["dorian"] } }
-                            ],
-                            compareCommits: ["GET /repos/{owner}/{repo}/compare/{base}...{head}"],
-                            createCommitComment: ["POST /repos/{owner}/{repo}/commits/{commit_sha}/comments"],
-                            createCommitSignatureProtection: [
-                                "POST /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures",
-                                { mediaType: { previews: ["zzzax"] } }
-                            ],
-                            createCommitStatus: ["POST /repos/{owner}/{repo}/statuses/{sha}"],
-                            createDeployKey: ["POST /repos/{owner}/{repo}/keys"],
-                            createDeployment: ["POST /repos/{owner}/{repo}/deployments"],
-                            createDeploymentStatus: ["POST /repos/{owner}/{repo}/deployments/{deployment_id}/statuses"],
-                            createDispatchEvent: ["POST /repos/{owner}/{repo}/dispatches"],
-                            createForAuthenticatedUser: ["POST /user/repos"],
-                            createFork: ["POST /repos/{owner}/{repo}/forks"],
-                            createInOrg: ["POST /orgs/{org}/repos"],
-                            createOrUpdateFileContents: ["PUT /repos/{owner}/{repo}/contents/{path}"],
-                            createPagesSite: [
-                                "POST /repos/{owner}/{repo}/pages",
-                                { mediaType: { previews: ["switcheroo"] } }
-                            ],
-                            createRelease: ["POST /repos/{owner}/{repo}/releases"],
-                            createUsingTemplate: [
-                                "POST /repos/{template_owner}/{template_repo}/generate",
-                                { mediaType: { previews: ["baptiste"] } }
-                            ],
-                            createWebhook: ["POST /repos/{owner}/{repo}/hooks"],
-                            declineInvitation: ["DELETE /user/repository_invitations/{invitation_id}"],
-                            delete: ["DELETE /repos/{owner}/{repo}"],
-                            deleteAccessRestrictions: [
-                                "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions"
-                            ],
-                            deleteAdminBranchProtection: [
-                                "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins"
-                            ],
-                            deleteBranchProtection: ["DELETE /repos/{owner}/{repo}/branches/{branch}/protection"],
-                            deleteCommitComment: ["DELETE /repos/{owner}/{repo}/comments/{comment_id}"],
-                            deleteCommitSignatureProtection: [
-                                "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures",
-                                { mediaType: { previews: ["zzzax"] } }
-                            ],
-                            deleteDeployKey: ["DELETE /repos/{owner}/{repo}/keys/{key_id}"],
-                            deleteDeployment: ["DELETE /repos/{owner}/{repo}/deployments/{deployment_id}"],
-                            deleteFile: ["DELETE /repos/{owner}/{repo}/contents/{path}"],
-                            deleteInvitation: ["DELETE /repos/{owner}/{repo}/invitations/{invitation_id}"],
-                            deletePagesSite: [
-                                "DELETE /repos/{owner}/{repo}/pages",
-                                { mediaType: { previews: ["switcheroo"] } }
-                            ],
-                            deletePullRequestReviewProtection: [
-                                "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews"
-                            ],
-                            deleteRelease: ["DELETE /repos/{owner}/{repo}/releases/{release_id}"],
-                            deleteReleaseAsset: ["DELETE /repos/{owner}/{repo}/releases/assets/{asset_id}"],
-                            deleteWebhook: ["DELETE /repos/{owner}/{repo}/hooks/{hook_id}"],
-                            disableAutomatedSecurityFixes: [
-                                "DELETE /repos/{owner}/{repo}/automated-security-fixes",
-                                { mediaType: { previews: ["london"] } }
-                            ],
-                            disableVulnerabilityAlerts: [
-                                "DELETE /repos/{owner}/{repo}/vulnerability-alerts",
-                                { mediaType: { previews: ["dorian"] } }
-                            ],
-                            downloadArchive: [
-                                "GET /repos/{owner}/{repo}/zipball/{ref}",
-                                {},
-                                { renamed: ["repos", "downloadZipballArchive"] }
-                            ],
-                            downloadTarballArchive: ["GET /repos/{owner}/{repo}/tarball/{ref}"],
-                            downloadZipballArchive: ["GET /repos/{owner}/{repo}/zipball/{ref}"],
-                            enableAutomatedSecurityFixes: [
-                                "PUT /repos/{owner}/{repo}/automated-security-fixes",
-                                { mediaType: { previews: ["london"] } }
-                            ],
-                            enableVulnerabilityAlerts: [
-                                "PUT /repos/{owner}/{repo}/vulnerability-alerts",
-                                { mediaType: { previews: ["dorian"] } }
-                            ],
-                            get: ["GET /repos/{owner}/{repo}"],
-                            getAccessRestrictions: [
-                                "GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions"
-                            ],
-                            getAdminBranchProtection: [
-                                "GET /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins"
-                            ],
-                            getAllStatusCheckContexts: [
-                                "GET /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts"
-                            ],
-                            getAllTopics: ["GET /repos/{owner}/{repo}/topics", { mediaType: { previews: ["mercy"] } }],
-                            getAppsWithAccessToProtectedBranch: [
-                                "GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps"
-                            ],
-                            getBranch: ["GET /repos/{owner}/{repo}/branches/{branch}"],
-                            getBranchProtection: ["GET /repos/{owner}/{repo}/branches/{branch}/protection"],
-                            getClones: ["GET /repos/{owner}/{repo}/traffic/clones"],
-                            getCodeFrequencyStats: ["GET /repos/{owner}/{repo}/stats/code_frequency"],
-                            getCollaboratorPermissionLevel: [
-                                "GET /repos/{owner}/{repo}/collaborators/{username}/permission"
-                            ],
-                            getCombinedStatusForRef: ["GET /repos/{owner}/{repo}/commits/{ref}/status"],
-                            getCommit: ["GET /repos/{owner}/{repo}/commits/{ref}"],
-                            getCommitActivityStats: ["GET /repos/{owner}/{repo}/stats/commit_activity"],
-                            getCommitComment: ["GET /repos/{owner}/{repo}/comments/{comment_id}"],
-                            getCommitSignatureProtection: [
-                                "GET /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures",
-                                { mediaType: { previews: ["zzzax"] } }
-                            ],
-                            getCommunityProfileMetrics: ["GET /repos/{owner}/{repo}/community/profile"],
-                            getContent: ["GET /repos/{owner}/{repo}/contents/{path}"],
-                            getContributorsStats: ["GET /repos/{owner}/{repo}/stats/contributors"],
-                            getDeployKey: ["GET /repos/{owner}/{repo}/keys/{key_id}"],
-                            getDeployment: ["GET /repos/{owner}/{repo}/deployments/{deployment_id}"],
-                            getDeploymentStatus: [
-                                "GET /repos/{owner}/{repo}/deployments/{deployment_id}/statuses/{status_id}"
-                            ],
-                            getLatestPagesBuild: ["GET /repos/{owner}/{repo}/pages/builds/latest"],
-                            getLatestRelease: ["GET /repos/{owner}/{repo}/releases/latest"],
-                            getPages: ["GET /repos/{owner}/{repo}/pages"],
-                            getPagesBuild: ["GET /repos/{owner}/{repo}/pages/builds/{build_id}"],
-                            getParticipationStats: ["GET /repos/{owner}/{repo}/stats/participation"],
-                            getPullRequestReviewProtection: [
-                                "GET /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews"
-                            ],
-                            getPunchCardStats: ["GET /repos/{owner}/{repo}/stats/punch_card"],
-                            getReadme: ["GET /repos/{owner}/{repo}/readme"],
-                            getRelease: ["GET /repos/{owner}/{repo}/releases/{release_id}"],
-                            getReleaseAsset: ["GET /repos/{owner}/{repo}/releases/assets/{asset_id}"],
-                            getReleaseByTag: ["GET /repos/{owner}/{repo}/releases/tags/{tag}"],
-                            getStatusChecksProtection: [
-                                "GET /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks"
-                            ],
-                            getTeamsWithAccessToProtectedBranch: [
-                                "GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams"
-                            ],
-                            getTopPaths: ["GET /repos/{owner}/{repo}/traffic/popular/paths"],
-                            getTopReferrers: ["GET /repos/{owner}/{repo}/traffic/popular/referrers"],
-                            getUsersWithAccessToProtectedBranch: [
-                                "GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users"
-                            ],
-                            getViews: ["GET /repos/{owner}/{repo}/traffic/views"],
-                            getWebhook: ["GET /repos/{owner}/{repo}/hooks/{hook_id}"],
-                            getWebhookConfigForRepo: ["GET /repos/{owner}/{repo}/hooks/{hook_id}/config"],
-                            listBranches: ["GET /repos/{owner}/{repo}/branches"],
-                            listBranchesForHeadCommit: [
-                                "GET /repos/{owner}/{repo}/commits/{commit_sha}/branches-where-head",
-                                { mediaType: { previews: ["groot"] } }
-                            ],
-                            listCollaborators: ["GET /repos/{owner}/{repo}/collaborators"],
-                            listCommentsForCommit: ["GET /repos/{owner}/{repo}/commits/{commit_sha}/comments"],
-                            listCommitCommentsForRepo: ["GET /repos/{owner}/{repo}/comments"],
-                            listCommitStatusesForRef: ["GET /repos/{owner}/{repo}/commits/{ref}/statuses"],
-                            listCommits: ["GET /repos/{owner}/{repo}/commits"],
-                            listContributors: ["GET /repos/{owner}/{repo}/contributors"],
-                            listDeployKeys: ["GET /repos/{owner}/{repo}/keys"],
-                            listDeploymentStatuses: ["GET /repos/{owner}/{repo}/deployments/{deployment_id}/statuses"],
-                            listDeployments: ["GET /repos/{owner}/{repo}/deployments"],
-                            listForAuthenticatedUser: ["GET /user/repos"],
-                            listForOrg: ["GET /orgs/{org}/repos"],
-                            listForUser: ["GET /users/{username}/repos"],
-                            listForks: ["GET /repos/{owner}/{repo}/forks"],
-                            listInvitations: ["GET /repos/{owner}/{repo}/invitations"],
-                            listInvitationsForAuthenticatedUser: ["GET /user/repository_invitations"],
-                            listLanguages: ["GET /repos/{owner}/{repo}/languages"],
-                            listPagesBuilds: ["GET /repos/{owner}/{repo}/pages/builds"],
-                            listPublic: ["GET /repositories"],
-                            listPullRequestsAssociatedWithCommit: [
-                                "GET /repos/{owner}/{repo}/commits/{commit_sha}/pulls",
-                                { mediaType: { previews: ["groot"] } }
-                            ],
-                            listReleaseAssets: ["GET /repos/{owner}/{repo}/releases/{release_id}/assets"],
-                            listReleases: ["GET /repos/{owner}/{repo}/releases"],
-                            listTags: ["GET /repos/{owner}/{repo}/tags"],
-                            listTeams: ["GET /repos/{owner}/{repo}/teams"],
-                            listWebhooks: ["GET /repos/{owner}/{repo}/hooks"],
-                            merge: ["POST /repos/{owner}/{repo}/merges"],
-                            pingWebhook: ["POST /repos/{owner}/{repo}/hooks/{hook_id}/pings"],
-                            removeAppAccessRestrictions: [
-                                "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps",
-                                {},
-                                { mapToData: "apps" }
-                            ],
-                            removeCollaborator: ["DELETE /repos/{owner}/{repo}/collaborators/{username}"],
-                            removeStatusCheckContexts: [
-                                "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts",
-                                {},
-                                { mapToData: "contexts" }
-                            ],
-                            removeStatusCheckProtection: [
-                                "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks"
-                            ],
-                            removeTeamAccessRestrictions: [
-                                "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams",
-                                {},
-                                { mapToData: "teams" }
-                            ],
-                            removeUserAccessRestrictions: [
-                                "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users",
-                                {},
-                                { mapToData: "users" }
-                            ],
-                            replaceAllTopics: [
-                                "PUT /repos/{owner}/{repo}/topics",
-                                { mediaType: { previews: ["mercy"] } }
-                            ],
-                            requestPagesBuild: ["POST /repos/{owner}/{repo}/pages/builds"],
-                            setAdminBranchProtection: [
-                                "POST /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins"
-                            ],
-                            setAppAccessRestrictions: [
-                                "PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps",
-                                {},
-                                { mapToData: "apps" }
-                            ],
-                            setStatusCheckContexts: [
-                                "PUT /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts",
-                                {},
-                                { mapToData: "contexts" }
-                            ],
-                            setTeamAccessRestrictions: [
-                                "PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams",
-                                {},
-                                { mapToData: "teams" }
-                            ],
-                            setUserAccessRestrictions: [
-                                "PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users",
-                                {},
-                                { mapToData: "users" }
-                            ],
-                            testPushWebhook: ["POST /repos/{owner}/{repo}/hooks/{hook_id}/tests"],
-                            transfer: ["POST /repos/{owner}/{repo}/transfer"],
-                            update: ["PATCH /repos/{owner}/{repo}"],
-                            updateBranchProtection: ["PUT /repos/{owner}/{repo}/branches/{branch}/protection"],
-                            updateCommitComment: ["PATCH /repos/{owner}/{repo}/comments/{comment_id}"],
-                            updateInformationAboutPagesSite: ["PUT /repos/{owner}/{repo}/pages"],
-                            updateInvitation: ["PATCH /repos/{owner}/{repo}/invitations/{invitation_id}"],
-                            updatePullRequestReviewProtection: [
-                                "PATCH /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews"
-                            ],
-                            updateRelease: ["PATCH /repos/{owner}/{repo}/releases/{release_id}"],
-                            updateReleaseAsset: ["PATCH /repos/{owner}/{repo}/releases/assets/{asset_id}"],
-                            updateStatusCheckPotection: [
-                                "PATCH /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks",
-                                {},
-                                { renamed: ["repos", "updateStatusCheckProtection"] }
-                            ],
-                            updateStatusCheckProtection: [
-                                "PATCH /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks"
-                            ],
-                            updateWebhook: ["PATCH /repos/{owner}/{repo}/hooks/{hook_id}"],
-                            updateWebhookConfigForRepo: ["PATCH /repos/{owner}/{repo}/hooks/{hook_id}/config"],
-                            uploadReleaseAsset: [
-                                "POST /repos/{owner}/{repo}/releases/{release_id}/assets{?name,label}",
-                                { baseUrl: "https://uploads.github.com" }
-                            ]
-                        },
-                        search: {
-                            code: ["GET /search/code"],
-                            commits: ["GET /search/commits", { mediaType: { previews: ["cloak"] } }],
-                            issuesAndPullRequests: ["GET /search/issues"],
-                            labels: ["GET /search/labels"],
-                            repos: ["GET /search/repositories"],
-                            topics: ["GET /search/topics", { mediaType: { previews: ["mercy"] } }],
-                            users: ["GET /search/users"]
-                        },
-                        secretScanning: {
-                            getAlert: ["GET /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}"],
-                            listAlertsForRepo: ["GET /repos/{owner}/{repo}/secret-scanning/alerts"],
-                            updateAlert: ["PATCH /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}"]
-                        },
-                        teams: {
-                            addOrUpdateMembershipForUserInOrg: [
-                                "PUT /orgs/{org}/teams/{team_slug}/memberships/{username}"
-                            ],
-                            addOrUpdateProjectPermissionsInOrg: [
-                                "PUT /orgs/{org}/teams/{team_slug}/projects/{project_id}",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            addOrUpdateRepoPermissionsInOrg: ["PUT /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}"],
-                            checkPermissionsForProjectInOrg: [
-                                "GET /orgs/{org}/teams/{team_slug}/projects/{project_id}",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            checkPermissionsForRepoInOrg: ["GET /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}"],
-                            create: ["POST /orgs/{org}/teams"],
-                            createDiscussionCommentInOrg: [
-                                "POST /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments"
-                            ],
-                            createDiscussionInOrg: ["POST /orgs/{org}/teams/{team_slug}/discussions"],
-                            deleteDiscussionCommentInOrg: [
-                                "DELETE /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}"
-                            ],
-                            deleteDiscussionInOrg: [
-                                "DELETE /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}"
-                            ],
-                            deleteInOrg: ["DELETE /orgs/{org}/teams/{team_slug}"],
-                            getByName: ["GET /orgs/{org}/teams/{team_slug}"],
-                            getDiscussionCommentInOrg: [
-                                "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}"
-                            ],
-                            getDiscussionInOrg: ["GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}"],
-                            getMembershipForUserInOrg: ["GET /orgs/{org}/teams/{team_slug}/memberships/{username}"],
-                            list: ["GET /orgs/{org}/teams"],
-                            listChildInOrg: ["GET /orgs/{org}/teams/{team_slug}/teams"],
-                            listDiscussionCommentsInOrg: [
-                                "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments"
-                            ],
-                            listDiscussionsInOrg: ["GET /orgs/{org}/teams/{team_slug}/discussions"],
-                            listForAuthenticatedUser: ["GET /user/teams"],
-                            listMembersInOrg: ["GET /orgs/{org}/teams/{team_slug}/members"],
-                            listPendingInvitationsInOrg: ["GET /orgs/{org}/teams/{team_slug}/invitations"],
-                            listProjectsInOrg: [
-                                "GET /orgs/{org}/teams/{team_slug}/projects",
-                                { mediaType: { previews: ["inertia"] } }
-                            ],
-                            listReposInOrg: ["GET /orgs/{org}/teams/{team_slug}/repos"],
-                            removeMembershipForUserInOrg: [
-                                "DELETE /orgs/{org}/teams/{team_slug}/memberships/{username}"
-                            ],
-                            removeProjectInOrg: ["DELETE /orgs/{org}/teams/{team_slug}/projects/{project_id}"],
-                            removeRepoInOrg: ["DELETE /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}"],
-                            updateDiscussionCommentInOrg: [
-                                "PATCH /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}"
-                            ],
-                            updateDiscussionInOrg: [
-                                "PATCH /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}"
-                            ],
-                            updateInOrg: ["PATCH /orgs/{org}/teams/{team_slug}"]
-                        },
-                        users: {
-                            addEmailForAuthenticated: ["POST /user/emails"],
-                            block: ["PUT /user/blocks/{username}"],
-                            checkBlocked: ["GET /user/blocks/{username}"],
-                            checkFollowingForUser: ["GET /users/{username}/following/{target_user}"],
-                            checkPersonIsFollowedByAuthenticated: ["GET /user/following/{username}"],
-                            createGpgKeyForAuthenticated: ["POST /user/gpg_keys"],
-                            createPublicSshKeyForAuthenticated: ["POST /user/keys"],
-                            deleteEmailForAuthenticated: ["DELETE /user/emails"],
-                            deleteGpgKeyForAuthenticated: ["DELETE /user/gpg_keys/{gpg_key_id}"],
-                            deletePublicSshKeyForAuthenticated: ["DELETE /user/keys/{key_id}"],
-                            follow: ["PUT /user/following/{username}"],
-                            getAuthenticated: ["GET /user"],
-                            getByUsername: ["GET /users/{username}"],
-                            getContextForUser: ["GET /users/{username}/hovercard"],
-                            getGpgKeyForAuthenticated: ["GET /user/gpg_keys/{gpg_key_id}"],
-                            getPublicSshKeyForAuthenticated: ["GET /user/keys/{key_id}"],
-                            list: ["GET /users"],
-                            listBlockedByAuthenticated: ["GET /user/blocks"],
-                            listEmailsForAuthenticated: ["GET /user/emails"],
-                            listFollowedByAuthenticated: ["GET /user/following"],
-                            listFollowersForAuthenticatedUser: ["GET /user/followers"],
-                            listFollowersForUser: ["GET /users/{username}/followers"],
-                            listFollowingForUser: ["GET /users/{username}/following"],
-                            listGpgKeysForAuthenticated: ["GET /user/gpg_keys"],
-                            listGpgKeysForUser: ["GET /users/{username}/gpg_keys"],
-                            listPublicEmailsForAuthenticated: ["GET /user/public_emails"],
-                            listPublicKeysForUser: ["GET /users/{username}/keys"],
-                            listPublicSshKeysForAuthenticated: ["GET /user/keys"],
-                            setPrimaryEmailVisibilityForAuthenticated: ["PATCH /user/email/visibility"],
-                            unblock: ["DELETE /user/blocks/{username}"],
-                            unfollow: ["DELETE /user/following/{username}"],
-                            updateAuthenticated: ["PATCH /user"]
-                        }
-                    },
-                    r = "4.4.1";
-                function s(e, r) {
-                    const s = {};
-                    for (const [t, i] of Object.entries(r))
-                        for (const [r, n] of Object.entries(i)) {
-                            const [i, a, p] = n,
-                                [c, l] = i.split(/ /),
-                                m = Object.assign({ method: c, url: l }, a);
-                            s[t] || (s[t] = {});
-                            const u = s[t];
-                            p ? (u[r] = o(e, t, r, m, p)) : (u[r] = e.request.defaults(m));
-                        }
-                    return s;
-                }
-                function o(e, r, s, o, t) {
-                    const i = e.request.defaults(o);
-                    return Object.assign(function (...o) {
-                        let n = i.endpoint.merge(...o);
-                        if (t.mapToData)
-                            return (n = Object.assign({}, n, { data: n[t.mapToData], [t.mapToData]: void 0 })), i(n);
-                        if (t.renamed) {
-                            const [o, i] = t.renamed;
-                            e.log.warn(`octokit.${r}.${s}() has been renamed to octokit.${o}.${i}()`);
-                        }
-                        if ((t.deprecated && e.log.warn(t.deprecated), t.renamedParameters)) {
-                            const n = i.endpoint.merge(...o);
-                            for (const [o, i] of Object.entries(t.renamedParameters))
-                                o in n &&
-                                    (e.log.warn(
-                                        `"${o}" parameter is deprecated for "octokit.${r}.${s}()". Use "${i}" instead`
-                                    ),
-                                    i in n || (n[i] = n[o]),
-                                    delete n[o]);
-                            return i(n);
-                        }
-                        return i(...o);
-                    }, i);
-                }
-                function t(r) {
-                    return s(r, e);
-                }
-                t.VERSION = "4.4.1";
-            },
-            {}
-        ],
-        SSed: [
-            function (require, module, exports) {
-                "use strict";
-                Object.defineProperty(exports, "__esModule", { value: !0 }), (exports.Octokit = void 0);
-                var t = require("@octokit/core"),
-                    e = require("@octokit/plugin-request-log"),
-                    o = require("@octokit/plugin-paginate-rest"),
-                    i = require("@octokit/plugin-rest-endpoint-methods");
-                const r = "18.0.12",
-                    s = t.Octokit.plugin(e.requestLog, i.restEndpointMethods, o.paginateRest).defaults({
-                        userAgent: "octokit-rest.js/18.0.12"
-                    });
-                exports.Octokit = s;
-            },
-            {
-                "@octokit/core": "NGhq",
-                "@octokit/plugin-request-log": "ohOl",
-                "@octokit/plugin-paginate-rest": "sTyu",
-                "@octokit/plugin-rest-endpoint-methods": "TMrI"
-            }
-        ],
-        m9AG: [
-            function (require, module, exports) {
-                "use strict";
-                Object.defineProperty(exports, "__esModule", { value: !0 }), (exports.createClient = void 0);
-                const e = require("@octokit/rest"),
-                    t = async () => {
-                        var t;
-                        const r = await GM_getValue("token");
-                        if (!r)
-                            throw new Error("token is not defined, please set your GitHub Token to missue userscript.");
-                        const o = await GM_getValue("owner"),
-                            s = await GM_getValue("repo"),
-                            i = null !== (t = await GM_getValue("label")) && void 0 !== t ? t : "CR";
-                        if (!o || !s)
-                            throw new Error(
-                                "owner/repo is not defined, please set your GitHub Token to missue userscript."
-                            );
-                        const a = new e.Octokit({ auth: r });
-                        return {
-                            createIssue: (e, t) =>
-                                a.issues.create({ owner: o, repo: s, title: e, body: "Refs " + t, labels: [i] })
-                        };
-                    };
-                exports.createClient = t;
-            },
-            { "@octokit/rest": "SSed" }
-        ],
-        GVK8: [
-            function (require, module, exports) {
-                var global = arguments[3];
-                var define;
-                var o,
-                    e = arguments[3];
-                !(function (n) {
-                    var r = "object" == typeof exports && exports && !exports.nodeType && exports,
-                        t = "object" == typeof module && module && !module.nodeType && module,
-                        u = "object" == typeof e && e;
-                    (u.global !== u && u.window !== u && u.self !== u) || (n = u);
-                    var i,
-                        f,
-                        c = 2147483647,
-                        l = 36,
-                        s = 1,
-                        p = 26,
-                        a = 38,
-                        d = 700,
-                        h = 72,
-                        v = 128,
-                        g = "-",
-                        w = /^xn--/,
-                        x = /[^\x20-\x7E]/,
-                        y = /[\x2E\u3002\uFF0E\uFF61]/g,
-                        m = {
-                            overflow: "Overflow: input needs wider integers to process",
-                            "not-basic": "Illegal input >= 0x80 (not a basic code point)",
-                            "invalid-input": "Invalid input"
-                        },
-                        C = l - s,
-                        b = Math.floor,
-                        j = String.fromCharCode;
-                    function A(o) {
-                        throw new RangeError(m[o]);
-                    }
-                    function I(o, e) {
-                        for (var n = o.length, r = []; n--; ) r[n] = e(o[n]);
-                        return r;
-                    }
-                    function E(o, e) {
-                        var n = o.split("@"),
-                            r = "";
-                        return (
-                            n.length > 1 && ((r = n[0] + "@"), (o = n[1])),
-                            r + I((o = o.replace(y, ".")).split("."), e).join(".")
-                        );
-                    }
-                    function F(o) {
-                        for (var e, n, r = [], t = 0, u = o.length; t < u; )
-                            (e = o.charCodeAt(t++)) >= 55296 && e <= 56319 && t < u
-                                ? 56320 == (64512 & (n = o.charCodeAt(t++)))
-                                    ? r.push(((1023 & e) << 10) + (1023 & n) + 65536)
-                                    : (r.push(e), t--)
-                                : r.push(e);
-                        return r;
-                    }
-                    function O(o) {
-                        return I(o, function (o) {
-                            var e = "";
-                            return (
-                                o > 65535 &&
-                                    ((e += j((((o -= 65536) >>> 10) & 1023) | 55296)), (o = 56320 | (1023 & o))),
-                                (e += j(o))
-                            );
-                        }).join("");
-                    }
-                    function S(o, e) {
-                        return o + 22 + 75 * (o < 26) - ((0 != e) << 5);
-                    }
-                    function T(o, e, n) {
-                        var r = 0;
-                        for (o = n ? b(o / d) : o >> 1, o += b(o / e); o > (C * p) >> 1; r += l) o = b(o / C);
-                        return b(r + ((C + 1) * o) / (o + a));
-                    }
-                    function L(o) {
-                        var e,
-                            n,
-                            r,
-                            t,
-                            u,
-                            i,
-                            f,
-                            a,
-                            d,
-                            w,
-                            x,
-                            y = [],
-                            m = o.length,
-                            C = 0,
-                            j = v,
-                            I = h;
-                        for ((n = o.lastIndexOf(g)) < 0 && (n = 0), r = 0; r < n; ++r)
-                            o.charCodeAt(r) >= 128 && A("not-basic"), y.push(o.charCodeAt(r));
-                        for (t = n > 0 ? n + 1 : 0; t < m; ) {
-                            for (
-                                u = C, i = 1, f = l;
-                                t >= m && A("invalid-input"),
-                                    ((a =
-                                        (x = o.charCodeAt(t++)) - 48 < 10
-                                            ? x - 22
-                                            : x - 65 < 26
-                                            ? x - 65
-                                            : x - 97 < 26
-                                            ? x - 97
-                                            : l) >= l ||
-                                        a > b((c - C) / i)) &&
-                                        A("overflow"),
-                                    (C += a * i),
-                                    !(a < (d = f <= I ? s : f >= I + p ? p : f - I));
-                                f += l
-                            )
-                                i > b(c / (w = l - d)) && A("overflow"), (i *= w);
-                            (I = T(C - u, (e = y.length + 1), 0 == u)),
-                                b(C / e) > c - j && A("overflow"),
-                                (j += b(C / e)),
-                                (C %= e),
-                                y.splice(C++, 0, j);
-                        }
-                        return O(y);
-                    }
-                    function M(o) {
-                        var e,
-                            n,
-                            r,
-                            t,
-                            u,
-                            i,
-                            f,
-                            a,
-                            d,
-                            w,
-                            x,
-                            y,
-                            m,
-                            C,
-                            I,
-                            E = [];
-                        for (y = (o = F(o)).length, e = v, n = 0, u = h, i = 0; i < y; ++i)
-                            (x = o[i]) < 128 && E.push(j(x));
-                        for (r = t = E.length, t && E.push(g); r < y; ) {
-                            for (f = c, i = 0; i < y; ++i) (x = o[i]) >= e && x < f && (f = x);
-                            for (
-                                f - e > b((c - n) / (m = r + 1)) && A("overflow"), n += (f - e) * m, e = f, i = 0;
-                                i < y;
-                                ++i
-                            )
-                                if (((x = o[i]) < e && ++n > c && A("overflow"), x == e)) {
-                                    for (a = n, d = l; !(a < (w = d <= u ? s : d >= u + p ? p : d - u)); d += l)
-                                        (I = a - w), (C = l - w), E.push(j(S(w + (I % C), 0))), (a = b(I / C));
-                                    E.push(j(S(a, 0))), (u = T(n, m, r == t)), (n = 0), ++r;
-                                }
-                            ++n, ++e;
-                        }
-                        return E.join("");
-                    }
-                    if (
-                        ((i = {
-                            version: "1.4.1",
-                            ucs2: { decode: F, encode: O },
-                            decode: L,
-                            encode: M,
-                            toASCII: function (o) {
-                                return E(o, function (o) {
-                                    return x.test(o) ? "xn--" + M(o) : o;
-                                });
-                            },
-                            toUnicode: function (o) {
-                                return E(o, function (o) {
-                                    return w.test(o) ? L(o.slice(4).toLowerCase()) : o;
-                                });
-                            }
-                        }),
-                        "function" == typeof o && "object" == typeof o.amd && o.amd)
-                    )
-                        o("punycode", function () {
-                            return i;
-                        });
-                    else if (r && t)
-                        if (module.exports == r) t.exports = i;
-                        else for (f in i) i.hasOwnProperty(f) && (r[f] = i[f]);
-                    else n.punycode = i;
-                })(this);
-            },
-            {}
-        ],
-        oHuK: [
-            function (require, module, exports) {
-                "use strict";
-                module.exports = {
-                    isString: function (n) {
-                        return "string" == typeof n;
-                    },
-                    isObject: function (n) {
-                        return "object" == typeof n && null !== n;
-                    },
-                    isNull: function (n) {
-                        return null === n;
-                    },
-                    isNullOrUndefined: function (n) {
-                        return null == n;
-                    }
-                };
-            },
-            {}
-        ],
-        ObZ4: [
-            function (require, module, exports) {
-                "use strict";
-                function r(r, e) {
-                    return Object.prototype.hasOwnProperty.call(r, e);
-                }
-                module.exports = function (t, n, o, a) {
-                    (n = n || "&"), (o = o || "=");
-                    var s = {};
-                    if ("string" != typeof t || 0 === t.length) return s;
-                    var p = /\+/g;
-                    t = t.split(n);
-                    var u = 1e3;
-                    a && "number" == typeof a.maxKeys && (u = a.maxKeys);
-                    var c = t.length;
-                    u > 0 && c > u && (c = u);
-                    for (var i = 0; i < c; ++i) {
-                        var y,
-                            l,
-                            f,
-                            v,
-                            b = t[i].replace(p, "%20"),
-                            d = b.indexOf(o);
-                        d >= 0 ? ((y = b.substr(0, d)), (l = b.substr(d + 1))) : ((y = b), (l = "")),
-                            (f = decodeURIComponent(y)),
-                            (v = decodeURIComponent(l)),
-                            r(s, f) ? (e(s[f]) ? s[f].push(v) : (s[f] = [s[f], v])) : (s[f] = v);
-                    }
-                    return s;
-                };
-                var e =
-                    Array.isArray ||
-                    function (r) {
-                        return "[object Array]" === Object.prototype.toString.call(r);
-                    };
-            },
-            {}
-        ],
-        XK8a: [
-            function (require, module, exports) {
-                "use strict";
-                var n = function (n) {
-                    switch (typeof n) {
-                        case "string":
-                            return n;
-                        case "boolean":
-                            return n ? "true" : "false";
-                        case "number":
-                            return isFinite(n) ? n : "";
-                        default:
-                            return "";
-                    }
-                };
-                module.exports = function (o, u, c, a) {
-                    return (
-                        (u = u || "&"),
-                        (c = c || "="),
-                        null === o && (o = void 0),
-                        "object" == typeof o
-                            ? r(t(o), function (t) {
-                                  var a = encodeURIComponent(n(t)) + c;
-                                  return e(o[t])
-                                      ? r(o[t], function (e) {
-                                            return a + encodeURIComponent(n(e));
-                                        }).join(u)
-                                      : a + encodeURIComponent(n(o[t]));
-                              }).join(u)
-                            : a
-                            ? encodeURIComponent(n(a)) + c + encodeURIComponent(n(o))
-                            : ""
-                    );
-                };
-                var e =
-                    Array.isArray ||
-                    function (n) {
-                        return "[object Array]" === Object.prototype.toString.call(n);
-                    };
-                function r(n, e) {
-                    if (n.map) return n.map(e);
-                    for (var r = [], t = 0; t < n.length; t++) r.push(e(n[t], t));
-                    return r;
-                }
-                var t =
-                    Object.keys ||
-                    function (n) {
-                        var e = [];
-                        for (var r in n) Object.prototype.hasOwnProperty.call(n, r) && e.push(r);
-                        return e;
-                    };
-            },
-            {}
-        ],
-        SF0R: [
-            function (require, module, exports) {
-                "use strict";
-                (exports.decode = exports.parse = require("./decode")),
-                    (exports.encode = exports.stringify = require("./encode"));
-            },
-            { "./decode": "ObZ4", "./encode": "XK8a" }
-        ],
-        j37I: [
-            function (require, module, exports) {
-                "use strict";
-                var t = require("punycode"),
-                    s = require("./util");
-                function h() {
-                    (this.protocol = null),
-                        (this.slashes = null),
-                        (this.auth = null),
-                        (this.host = null),
-                        (this.port = null),
-                        (this.hostname = null),
-                        (this.hash = null),
-                        (this.search = null),
-                        (this.query = null),
-                        (this.pathname = null),
-                        (this.path = null),
-                        (this.href = null);
-                }
-                (exports.parse = b),
-                    (exports.resolve = O),
-                    (exports.resolveObject = d),
-                    (exports.format = q),
-                    (exports.Url = h);
-                var e = /^([a-z0-9.+-]+:)/i,
-                    a = /:[0-9]*$/,
-                    r = /^(\/\/?(?!\/)[^\?\s]*)(\?[^\s]*)?$/,
-                    o = ["<", ">", '"', "`", " ", "\r", "\n", "\t"],
-                    n = ["{", "}", "|", "\\", "^", "`"].concat(o),
-                    i = ["'"].concat(n),
-                    l = ["%", "/", "?", ";", "#"].concat(i),
-                    p = ["/", "?", "#"],
-                    c = 255,
-                    u = /^[+a-z0-9A-Z_-]{0,63}$/,
-                    f = /^([+a-z0-9A-Z_-]{0,63})(.*)$/,
-                    m = { javascript: !0, "javascript:": !0 },
-                    v = { javascript: !0, "javascript:": !0 },
-                    g = {
-                        http: !0,
-                        https: !0,
-                        ftp: !0,
-                        gopher: !0,
-                        file: !0,
-                        "http:": !0,
-                        "https:": !0,
-                        "ftp:": !0,
-                        "gopher:": !0,
-                        "file:": !0
-                    },
-                    y = require("querystring");
-                function b(t, e, a) {
-                    if (t && s.isObject(t) && t instanceof h) return t;
-                    var r = new h();
-                    return r.parse(t, e, a), r;
-                }
-                function q(t) {
-                    return s.isString(t) && (t = b(t)), t instanceof h ? t.format() : h.prototype.format.call(t);
-                }
-                function O(t, s) {
-                    return b(t, !1, !0).resolve(s);
-                }
-                function d(t, s) {
-                    return t ? b(t, !1, !0).resolveObject(s) : s;
-                }
-                (h.prototype.parse = function (h, a, o) {
-                    if (!s.isString(h)) throw new TypeError("Parameter 'url' must be a string, not " + typeof h);
-                    var n = h.indexOf("?"),
-                        b = -1 !== n && n < h.indexOf("#") ? "?" : "#",
-                        q = h.split(b);
-                    q[0] = q[0].replace(/\\/g, "/");
-                    var O = (h = q.join(b));
-                    if (((O = O.trim()), !o && 1 === h.split("#").length)) {
-                        var d = r.exec(O);
-                        if (d)
-                            return (
-                                (this.path = O),
-                                (this.href = O),
-                                (this.pathname = d[1]),
-                                d[2]
-                                    ? ((this.search = d[2]),
-                                      (this.query = a ? y.parse(this.search.substr(1)) : this.search.substr(1)))
-                                    : a && ((this.search = ""), (this.query = {})),
-                                this
-                            );
-                    }
-                    var j = e.exec(O);
-                    if (j) {
-                        var x = (j = j[0]).toLowerCase();
-                        (this.protocol = x), (O = O.substr(j.length));
-                    }
-                    if (o || j || O.match(/^\/\/[^@\/]+@[^@\/]+/)) {
-                        var A = "//" === O.substr(0, 2);
-                        !A || (j && v[j]) || ((O = O.substr(2)), (this.slashes = !0));
-                    }
-                    if (!v[j] && (A || (j && !g[j]))) {
-                        for (var C, I, w = -1, U = 0; U < p.length; U++) {
-                            -1 !== (k = O.indexOf(p[U])) && (-1 === w || k < w) && (w = k);
-                        }
-                        -1 !== (I = -1 === w ? O.lastIndexOf("@") : O.lastIndexOf("@", w)) &&
-                            ((C = O.slice(0, I)), (O = O.slice(I + 1)), (this.auth = decodeURIComponent(C))),
-                            (w = -1);
-                        for (U = 0; U < l.length; U++) {
-                            var k;
-                            -1 !== (k = O.indexOf(l[U])) && (-1 === w || k < w) && (w = k);
-                        }
-                        -1 === w && (w = O.length),
-                            (this.host = O.slice(0, w)),
-                            (O = O.slice(w)),
-                            this.parseHost(),
-                            (this.hostname = this.hostname || "");
-                        var N = "[" === this.hostname[0] && "]" === this.hostname[this.hostname.length - 1];
-                        if (!N)
-                            for (var R = this.hostname.split(/\./), S = ((U = 0), R.length); U < S; U++) {
-                                var $ = R[U];
-                                if ($ && !$.match(u)) {
-                                    for (var z = "", H = 0, L = $.length; H < L; H++)
-                                        $.charCodeAt(H) > 127 ? (z += "x") : (z += $[H]);
-                                    if (!z.match(u)) {
-                                        var Z = R.slice(0, U),
-                                            _ = R.slice(U + 1),
-                                            E = $.match(f);
-                                        E && (Z.push(E[1]), _.unshift(E[2])),
-                                            _.length && (O = "/" + _.join(".") + O),
-                                            (this.hostname = Z.join("."));
-                                        break;
-                                    }
-                                }
-                            }
-                        this.hostname.length > c ? (this.hostname = "") : (this.hostname = this.hostname.toLowerCase()),
-                            N || (this.hostname = t.toASCII(this.hostname));
-                        var P = this.port ? ":" + this.port : "",
-                            T = this.hostname || "";
-                        (this.host = T + P),
-                            (this.href += this.host),
-                            N &&
-                                ((this.hostname = this.hostname.substr(1, this.hostname.length - 2)),
-                                "/" !== O[0] && (O = "/" + O));
-                    }
-                    if (!m[x])
-                        for (U = 0, S = i.length; U < S; U++) {
-                            var B = i[U];
-                            if (-1 !== O.indexOf(B)) {
-                                var D = encodeURIComponent(B);
-                                D === B && (D = escape(B)), (O = O.split(B).join(D));
-                            }
-                        }
-                    var F = O.indexOf("#");
-                    -1 !== F && ((this.hash = O.substr(F)), (O = O.slice(0, F)));
-                    var G = O.indexOf("?");
-                    if (
-                        (-1 !== G
-                            ? ((this.search = O.substr(G)),
-                              (this.query = O.substr(G + 1)),
-                              a && (this.query = y.parse(this.query)),
-                              (O = O.slice(0, G)))
-                            : a && ((this.search = ""), (this.query = {})),
-                        O && (this.pathname = O),
-                        g[x] && this.hostname && !this.pathname && (this.pathname = "/"),
-                        this.pathname || this.search)
-                    ) {
-                        P = this.pathname || "";
-                        var J = this.search || "";
-                        this.path = P + J;
-                    }
-                    return (this.href = this.format()), this;
-                }),
-                    (h.prototype.format = function () {
-                        var t = this.auth || "";
-                        t && ((t = (t = encodeURIComponent(t)).replace(/%3A/i, ":")), (t += "@"));
-                        var h = this.protocol || "",
-                            e = this.pathname || "",
-                            a = this.hash || "",
-                            r = !1,
-                            o = "";
-                        this.host
-                            ? (r = t + this.host)
-                            : this.hostname &&
-                              ((r =
-                                  t + (-1 === this.hostname.indexOf(":") ? this.hostname : "[" + this.hostname + "]")),
-                              this.port && (r += ":" + this.port)),
-                            this.query &&
-                                s.isObject(this.query) &&
-                                Object.keys(this.query).length &&
-                                (o = y.stringify(this.query));
-                        var n = this.search || (o && "?" + o) || "";
-                        return (
-                            h && ":" !== h.substr(-1) && (h += ":"),
-                            this.slashes || ((!h || g[h]) && !1 !== r)
-                                ? ((r = "//" + (r || "")), e && "/" !== e.charAt(0) && (e = "/" + e))
-                                : r || (r = ""),
-                            a && "#" !== a.charAt(0) && (a = "#" + a),
-                            n && "?" !== n.charAt(0) && (n = "?" + n),
-                            h +
-                                r +
-                                (e = e.replace(/[?#]/g, function (t) {
-                                    return encodeURIComponent(t);
-                                })) +
-                                (n = n.replace("#", "%23")) +
-                                a
-                        );
-                    }),
-                    (h.prototype.resolve = function (t) {
-                        return this.resolveObject(b(t, !1, !0)).format();
-                    }),
-                    (h.prototype.resolveObject = function (t) {
-                        if (s.isString(t)) {
-                            var e = new h();
-                            e.parse(t, !1, !0), (t = e);
-                        }
-                        for (var a = new h(), r = Object.keys(this), o = 0; o < r.length; o++) {
-                            var n = r[o];
-                            a[n] = this[n];
-                        }
-                        if (((a.hash = t.hash), "" === t.href)) return (a.href = a.format()), a;
-                        if (t.slashes && !t.protocol) {
-                            for (var i = Object.keys(t), l = 0; l < i.length; l++) {
-                                var p = i[l];
-                                "protocol" !== p && (a[p] = t[p]);
-                            }
-                            return (
-                                g[a.protocol] && a.hostname && !a.pathname && (a.path = a.pathname = "/"),
-                                (a.href = a.format()),
-                                a
-                            );
-                        }
-                        if (t.protocol && t.protocol !== a.protocol) {
-                            if (!g[t.protocol]) {
-                                for (var c = Object.keys(t), u = 0; u < c.length; u++) {
-                                    var f = c[u];
-                                    a[f] = t[f];
-                                }
-                                return (a.href = a.format()), a;
-                            }
-                            if (((a.protocol = t.protocol), t.host || v[t.protocol])) a.pathname = t.pathname;
-                            else {
-                                for (var m = (t.pathname || "").split("/"); m.length && !(t.host = m.shift()); );
-                                t.host || (t.host = ""),
-                                    t.hostname || (t.hostname = ""),
-                                    "" !== m[0] && m.unshift(""),
-                                    m.length < 2 && m.unshift(""),
-                                    (a.pathname = m.join("/"));
-                            }
-                            if (
-                                ((a.search = t.search),
-                                (a.query = t.query),
-                                (a.host = t.host || ""),
-                                (a.auth = t.auth),
-                                (a.hostname = t.hostname || t.host),
-                                (a.port = t.port),
-                                a.pathname || a.search)
-                            ) {
-                                var y = a.pathname || "",
-                                    b = a.search || "";
-                                a.path = y + b;
-                            }
-                            return (a.slashes = a.slashes || t.slashes), (a.href = a.format()), a;
-                        }
-                        var q = a.pathname && "/" === a.pathname.charAt(0),
-                            O = t.host || (t.pathname && "/" === t.pathname.charAt(0)),
-                            d = O || q || (a.host && t.pathname),
-                            j = d,
-                            x = (a.pathname && a.pathname.split("/")) || [],
-                            A = ((m = (t.pathname && t.pathname.split("/")) || []), a.protocol && !g[a.protocol]);
-                        if (
-                            (A &&
-                                ((a.hostname = ""),
-                                (a.port = null),
-                                a.host && ("" === x[0] ? (x[0] = a.host) : x.unshift(a.host)),
-                                (a.host = ""),
-                                t.protocol &&
-                                    ((t.hostname = null),
-                                    (t.port = null),
-                                    t.host && ("" === m[0] ? (m[0] = t.host) : m.unshift(t.host)),
-                                    (t.host = null)),
-                                (d = d && ("" === m[0] || "" === x[0]))),
-                            O)
-                        )
-                            (a.host = t.host || "" === t.host ? t.host : a.host),
-                                (a.hostname = t.hostname || "" === t.hostname ? t.hostname : a.hostname),
-                                (a.search = t.search),
-                                (a.query = t.query),
-                                (x = m);
-                        else if (m.length)
-                            x || (x = []), x.pop(), (x = x.concat(m)), (a.search = t.search), (a.query = t.query);
-                        else if (!s.isNullOrUndefined(t.search)) {
-                            if (A)
-                                (a.hostname = a.host = x.shift()),
-                                    (k = !!(a.host && a.host.indexOf("@") > 0) && a.host.split("@")) &&
-                                        ((a.auth = k.shift()), (a.host = a.hostname = k.shift()));
-                            return (
-                                (a.search = t.search),
-                                (a.query = t.query),
-                                (s.isNull(a.pathname) && s.isNull(a.search)) ||
-                                    (a.path = (a.pathname ? a.pathname : "") + (a.search ? a.search : "")),
-                                (a.href = a.format()),
-                                a
-                            );
-                        }
-                        if (!x.length)
-                            return (
-                                (a.pathname = null),
-                                a.search ? (a.path = "/" + a.search) : (a.path = null),
-                                (a.href = a.format()),
-                                a
-                            );
-                        for (
-                            var C = x.slice(-1)[0],
-                                I = ((a.host || t.host || x.length > 1) && ("." === C || ".." === C)) || "" === C,
-                                w = 0,
-                                U = x.length;
-                            U >= 0;
-                            U--
-                        )
-                            "." === (C = x[U])
-                                ? x.splice(U, 1)
-                                : ".." === C
-                                ? (x.splice(U, 1), w++)
-                                : w && (x.splice(U, 1), w--);
-                        if (!d && !j) for (; w--; w) x.unshift("..");
-                        !d || "" === x[0] || (x[0] && "/" === x[0].charAt(0)) || x.unshift(""),
-                            I && "/" !== x.join("/").substr(-1) && x.push("");
-                        var k,
-                            N = "" === x[0] || (x[0] && "/" === x[0].charAt(0));
-                        A &&
-                            ((a.hostname = a.host = N ? "" : x.length ? x.shift() : ""),
-                            (k = !!(a.host && a.host.indexOf("@") > 0) && a.host.split("@")) &&
-                                ((a.auth = k.shift()), (a.host = a.hostname = k.shift())));
-                        return (
-                            (d = d || (a.host && x.length)) && !N && x.unshift(""),
-                            x.length ? (a.pathname = x.join("/")) : ((a.pathname = null), (a.path = null)),
-                            (s.isNull(a.pathname) && s.isNull(a.search)) ||
-                                (a.path = (a.pathname ? a.pathname : "") + (a.search ? a.search : "")),
-                            (a.auth = t.auth || a.auth),
-                            (a.slashes = a.slashes || t.slashes),
-                            (a.href = a.format()),
-                            a
-                        );
-                    }),
-                    (h.prototype.parseHost = function () {
-                        var t = this.host,
-                            s = a.exec(t);
-                        s && (":" !== (s = s[0]) && (this.port = s.substr(1)), (t = t.substr(0, t.length - s.length))),
-                            t && (this.hostname = t);
-                    });
-            },
-            { punycode: "GVK8", "./util": "oHuK", querystring: "SF0R" }
-        ],
-        rPBT: [
-            function (require, module, exports) {
-                "use strict";
-                var e = require("url"),
-                    n = {};
-                function t(n) {
-                    if ("string" != typeof n || !n.length) return null;
-                    if (-1 !== n.indexOf("git@gist") || -1 !== n.indexOf("//gist")) return null;
-                    var t = e.parse(n);
-                    if (
-                        "string" != typeof t.path ||
-                        !t.path.length ||
-                        "string" != typeof t.pathname ||
-                        !t.pathname.length
-                    )
-                        return null;
-                    t.host || !0 !== /^git@/.test(n) || (t.host = e.parse("http://" + n).host),
-                        (t.path = a(t.path)),
-                        (t.pathname = a(t.pathname)),
-                        (t.filepath = null),
-                        0 === t.path.indexOf("repos") && (t.path = t.path.slice(6));
-                    var o = t.path.split("/").filter(Boolean);
-                    "blob" === o[2] &&
-                        !r(o[3]) &&
-                        ((t.branch = o[3]), o.length > 4 && (t.filepath = o.slice(4).join("/")));
-                    var p = n.indexOf("blob");
-                    -1 !== p && (t.blob = n.slice(p + 5));
-                    var s = n.indexOf("tree");
-                    if (-1 !== s) {
-                        var f = s + 5,
-                            u = n.slice(f),
-                            c = u.indexOf("/");
-                        -1 !== c && (u = u.slice(0, c)), (t.branch = u);
-                    }
-                    if (((t.owner = h(o[0])), (t.name = i(o[1])), o.length > 1 && t.owner && t.name))
-                        t.repo = t.owner + "/" + t.name;
-                    else {
-                        var g = t.href.split(":");
-                        if (2 === g.length && -1 === t.href.indexOf("//")) {
-                            t.repo = t.repo || g[g.length - 1];
-                            var m = t.repo.split("/");
-                            (t.owner = m[0]), (t.name = m[1]);
-                        } else {
-                            var v = t.href.match(/\/([^\/]*)$/);
-                            (t.owner = v ? v[1] : null), (t.repo = null);
-                        }
-                        if (t.repo && (!t.owner || !t.name)) {
-                            var b = t.repo.split("/");
-                            2 === b.length && ((t.owner = b[0]), (t.name = b[1]));
-                        }
-                    }
-                    return (
-                        t.branch ||
-                            ((t.branch = o[2] || l(t.path, t)), o.length > 3 && (t.filepath = o.slice(3).join("/"))),
-                        (t.host = t.host || "github.com"),
-                        (t.owner = t.owner || null),
-                        (t.name = t.name || null),
-                        (t.repository = t.repo),
-                        t
-                    );
-                }
-                function r(e) {
-                    return /^[a-f0-9]{40}$/i.test(e);
-                }
-                function l(e, n) {
-                    var t,
-                        r = e.split("#");
-                    return (
-                        r.length > 1 && (t = r[r.length - 1]),
-                        !t && n.hash && "#" === n.hash.charAt(0) && (t = n.hash.slice(1)),
-                        t || "master"
-                    );
-                }
-                function a(e) {
-                    return "/" === e.charAt(0) ? e.slice(1) : e;
-                }
-                function i(e) {
-                    return e ? e.replace(/^\W+|\.git$/g, "") : null;
-                }
-                function h(e) {
-                    if (!e) return null;
-                    var n = e.indexOf(":");
-                    return n > -1 ? e.slice(n + 1) : e;
-                }
-                module.exports = function (e) {
-                    return n[e] || (n[e] = t(e));
-                };
-            },
-            { url: "j37I" }
-        ],
-        bUQO: [
-            function (require, module, exports) {
-                "use strict";
-                function t(n, r) {
-                    t = function (t, e) {
-                        return new l(t, void 0, e);
-                    };
-                    var u = o(RegExp),
-                        c = RegExp.prototype,
-                        i = new WeakMap();
-                    function l(t, e, n) {
-                        var r = u.call(this, t, e);
-                        return i.set(r, n || i.get(t)), r;
-                    }
-                    function a(t, e) {
-                        var n = i.get(e);
-                        return Object.keys(n).reduce(function (e, r) {
-                            return (e[r] = t[n[r]]), e;
-                        }, Object.create(null));
-                    }
-                    return (
-                        e(l, u),
-                        (l.prototype.exec = function (t) {
-                            var e = c.exec.call(this, t);
-                            return e && (e.groups = a(e, this)), e;
-                        }),
-                        (l.prototype[Symbol.replace] = function (t, e) {
-                            if ("string" == typeof e) {
-                                var n = i.get(this);
-                                return c[Symbol.replace].call(
-                                    this,
-                                    t,
-                                    e.replace(/\$<([^>]+)>/g, function (t, e) {
-                                        return "$" + n[e];
-                                    })
-                                );
-                            }
-                            if ("function" == typeof e) {
-                                var r = this;
-                                return c[Symbol.replace].call(this, t, function () {
-                                    var t = [];
-                                    return (
-                                        t.push.apply(t, arguments),
-                                        "object" != typeof t[t.length - 1] && t.push(a(t, r)),
-                                        e.apply(this, t)
-                                    );
-                                });
-                            }
-                            return c[Symbol.replace].call(this, t, e);
-                        }),
-                        t.apply(this, arguments)
-                    );
-                }
-                function e(t, e) {
-                    if ("function" != typeof e && null !== e)
-                        throw new TypeError("Super expression must either be null or a function");
-                    (t.prototype = Object.create(e && e.prototype, {
-                        constructor: { value: t, writable: !0, configurable: !0 }
-                    })),
-                        e && l(t, e);
-                }
-                function n(t, e) {
-                    return !e || ("object" != typeof e && "function" != typeof e) ? r(t) : e;
-                }
-                function r(t) {
-                    if (void 0 === t)
-                        throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
-                    return t;
-                }
-                function o(t) {
-                    var e = "function" == typeof Map ? new Map() : void 0;
-                    return (o = function (t) {
-                        if (null === t || !i(t)) return t;
-                        if ("function" != typeof t)
-                            throw new TypeError("Super expression must either be null or a function");
-                        if (void 0 !== e) {
-                            if (e.has(t)) return e.get(t);
-                            e.set(t, n);
-                        }
-                        function n() {
-                            return u(t, arguments, a(this).constructor);
-                        }
-                        return (
-                            (n.prototype = Object.create(t.prototype, {
-                                constructor: { value: n, enumerable: !1, writable: !0, configurable: !0 }
-                            })),
-                            l(n, t)
-                        );
-                    })(t);
-                }
-                function u(t, e, n) {
-                    return (u = c()
-                        ? Reflect.construct
-                        : function (t, e, n) {
-                              var r = [null];
-                              r.push.apply(r, e);
-                              var o = new (Function.bind.apply(t, r))();
-                              return n && l(o, n.prototype), o;
-                          }).apply(null, arguments);
-                }
-                function c() {
-                    if ("undefined" == typeof Reflect || !Reflect.construct) return !1;
-                    if (Reflect.construct.sham) return !1;
-                    if ("function" == typeof Proxy) return !0;
-                    try {
-                        return Date.prototype.toString.call(Reflect.construct(Date, [], function () {})), !0;
-                    } catch (t) {
-                        return !1;
-                    }
-                }
-                function i(t) {
-                    return -1 !== Function.toString.call(t).indexOf("[native code]");
-                }
-                function l(t, e) {
-                    return (l =
-                        Object.setPrototypeOf ||
-                        function (t, e) {
-                            return (t.__proto__ = e), t;
-                        })(t, e);
-                }
-                function a(t) {
-                    return (a = Object.setPrototypeOf
-                        ? Object.getPrototypeOf
-                        : function (t) {
-                              return t.__proto__ || Object.getPrototypeOf(t);
-                          })(t);
-                }
-                var s =
-                    (this && this.__importDefault) ||
-                    function (t) {
-                        return t && t.__esModule ? t : { default: t };
-                    };
-                Object.defineProperty(exports, "__esModule", { value: !0 });
-                const p = require("./github-data"),
-                    f = s(require("parse-github-url"));
-                !(async function () {
-                    const e = t(
-                            /^https:\/\/github.com\/([\x2D\.0-9A-Z_a-z]+)\/([\x2D\.0-9A-Z_a-z]+)\/((issues|pull))\/([0-9]+)/,
-                            { owner: 1, repo: 2, type: 3, number: 5 }
-                        ),
-                        n = window.location.href.match(e);
-                    if (!n) return;
-                    const r = n[0],
-                        o = document.querySelector(".thread-subscription-status"),
-                        u = document.createElement("button");
-                    (u.textContent = "Add to My missue"),
-                        (u.className = "btn btn-block btn-sm thread-subscribe-button"),
-                        u.addEventListener("click", () => {
-                            (u.textContent = "Progressing..."),
-                                (u.disabled = !0),
-                                (async () => {
-                                    var t, e;
-                                    const n = await p.createClient(),
-                                        o = f.default(location.href),
-                                        u = null != o && o.repository ? "[".concat(o.repository, "] ") : "",
-                                        c =
-                                            null === (t = document.querySelector(".js-issue-title")) || void 0 === t
-                                                ? void 0
-                                                : null === (e = t.textContent) || void 0 === e
-                                                ? void 0
-                                                : e.trim();
-                                    return n.createIssue(u + c, r);
-                                })()
-                                    .then(() => {
-                                        u.textContent = "Added";
-                                    })
-                                    .catch((t) => {
-                                        console.error(t), (u.textContent = "Error: Retry"), (u.disabled = !1);
-                                    });
-                        }),
-                        null == o || o.append(u);
-                })();
-            },
-            { "./github-data": "m9AG", "parse-github-url": "rPBT" }
-        ]
+    if (kind === "error") {
+      hook2 = (method, options) => {
+        return Promise.resolve().then(method.bind(null, options)).catch((error) => {
+          return orig(error, options);
+        });
+      };
+    }
+    state.registry[name].push({
+      hook: hook2,
+      orig
+    });
+  }
+
+  // node_modules/before-after-hook/lib/remove.js
+  function removeHook(state, name, method) {
+    if (!state.registry[name]) {
+      return;
+    }
+    const index = state.registry[name].map((registered) => {
+      return registered.orig;
+    }).indexOf(method);
+    if (index === -1) {
+      return;
+    }
+    state.registry[name].splice(index, 1);
+  }
+
+  // node_modules/before-after-hook/index.js
+  var bind = Function.bind;
+  var bindable = bind.bind(bind);
+  function bindApi(hook2, state, name) {
+    const removeHookRef = bindable(removeHook, null).apply(
+      null,
+      name ? [state, name] : [state]
+    );
+    hook2.api = { remove: removeHookRef };
+    hook2.remove = removeHookRef;
+    ["before", "error", "after", "wrap"].forEach((kind) => {
+      const args = name ? [state, kind, name] : [state, kind];
+      hook2[kind] = hook2.api[kind] = bindable(addHook, null).apply(null, args);
+    });
+  }
+  function Singular() {
+    const singularHookName = /* @__PURE__ */ Symbol("Singular");
+    const singularHookState = {
+      registry: {}
+    };
+    const singularHook = register.bind(null, singularHookState, singularHookName);
+    bindApi(singularHook, singularHookState, singularHookName);
+    return singularHook;
+  }
+  function Collection() {
+    const state = {
+      registry: {}
+    };
+    const hook2 = register.bind(null, state);
+    bindApi(hook2, state);
+    return hook2;
+  }
+  var before_after_hook_default = { Singular, Collection };
+
+  // node_modules/@octokit/endpoint/dist-bundle/index.js
+  var VERSION = "0.0.0-development";
+  var userAgent = `octokit-endpoint.js/${VERSION} ${getUserAgent()}`;
+  var DEFAULTS = {
+    method: "GET",
+    baseUrl: "https://api.github.com",
+    headers: {
+      accept: "application/vnd.github.v3+json",
+      "user-agent": userAgent
     },
-    {},
-    ["bUQO"],
-    null
-);
+    mediaType: {
+      format: ""
+    }
+  };
+  function lowercaseKeys(object) {
+    if (!object) {
+      return {};
+    }
+    return Object.keys(object).reduce((newObj, key) => {
+      newObj[key.toLowerCase()] = object[key];
+      return newObj;
+    }, {});
+  }
+  function isPlainObject(value) {
+    if (typeof value !== "object" || value === null) return false;
+    if (Object.prototype.toString.call(value) !== "[object Object]") return false;
+    const proto = Object.getPrototypeOf(value);
+    if (proto === null) return true;
+    const Ctor = Object.prototype.hasOwnProperty.call(proto, "constructor") && proto.constructor;
+    return typeof Ctor === "function" && Ctor instanceof Ctor && Function.prototype.call(Ctor) === Function.prototype.call(value);
+  }
+  function mergeDeep(defaults, options) {
+    const result = Object.assign({}, defaults);
+    Object.keys(options).forEach((key) => {
+      if (isPlainObject(options[key])) {
+        if (!(key in defaults)) Object.assign(result, { [key]: options[key] });
+        else result[key] = mergeDeep(defaults[key], options[key]);
+      } else {
+        Object.assign(result, { [key]: options[key] });
+      }
+    });
+    return result;
+  }
+  function removeUndefinedProperties(obj) {
+    for (const key in obj) {
+      if (obj[key] === void 0) {
+        delete obj[key];
+      }
+    }
+    return obj;
+  }
+  function merge(defaults, route, options) {
+    if (typeof route === "string") {
+      let [method, url] = route.split(" ");
+      options = Object.assign(url ? { method, url } : { url: method }, options);
+    } else {
+      options = Object.assign({}, route);
+    }
+    options.headers = lowercaseKeys(options.headers);
+    removeUndefinedProperties(options);
+    removeUndefinedProperties(options.headers);
+    const mergedOptions = mergeDeep(defaults || {}, options);
+    if (options.url === "/graphql") {
+      if (defaults && defaults.mediaType.previews?.length) {
+        mergedOptions.mediaType.previews = defaults.mediaType.previews.filter(
+          (preview) => !mergedOptions.mediaType.previews.includes(preview)
+        ).concat(mergedOptions.mediaType.previews);
+      }
+      mergedOptions.mediaType.previews = (mergedOptions.mediaType.previews || []).map((preview) => preview.replace(/-preview/, ""));
+    }
+    return mergedOptions;
+  }
+  function addQueryParameters(url, parameters) {
+    const separator = /\?/.test(url) ? "&" : "?";
+    const names = Object.keys(parameters);
+    if (names.length === 0) {
+      return url;
+    }
+    return url + separator + names.map((name) => {
+      if (name === "q") {
+        return "q=" + parameters.q.split("+").map(encodeURIComponent).join("+");
+      }
+      return `${name}=${encodeURIComponent(parameters[name])}`;
+    }).join("&");
+  }
+  var urlVariableRegex = /\{[^{}}]+\}/g;
+  function removeNonChars(variableName) {
+    return variableName.replace(/(?:^\W+)|(?:(?<!\W)\W+$)/g, "").split(/,/);
+  }
+  function extractUrlVariableNames(url) {
+    const matches = url.match(urlVariableRegex);
+    if (!matches) {
+      return [];
+    }
+    return matches.map(removeNonChars).reduce((a, b) => a.concat(b), []);
+  }
+  function omit(object, keysToOmit) {
+    const result = { __proto__: null };
+    for (const key of Object.keys(object)) {
+      if (keysToOmit.indexOf(key) === -1) {
+        result[key] = object[key];
+      }
+    }
+    return result;
+  }
+  function encodeReserved(str) {
+    return str.split(/(%[0-9A-Fa-f]{2})/g).map(function(part) {
+      if (!/%[0-9A-Fa-f]/.test(part)) {
+        part = encodeURI(part).replace(/%5B/g, "[").replace(/%5D/g, "]");
+      }
+      return part;
+    }).join("");
+  }
+  function encodeUnreserved(str) {
+    return encodeURIComponent(str).replace(/[!'()*]/g, function(c) {
+      return "%" + c.charCodeAt(0).toString(16).toUpperCase();
+    });
+  }
+  function encodeValue(operator, value, key) {
+    value = operator === "+" || operator === "#" ? encodeReserved(value) : encodeUnreserved(value);
+    if (key) {
+      return encodeUnreserved(key) + "=" + value;
+    } else {
+      return value;
+    }
+  }
+  function isDefined(value) {
+    return value !== void 0 && value !== null;
+  }
+  function isKeyOperator(operator) {
+    return operator === ";" || operator === "&" || operator === "?";
+  }
+  function getValues(context, operator, key, modifier) {
+    var value = context[key], result = [];
+    if (isDefined(value) && value !== "") {
+      if (typeof value === "string" || typeof value === "number" || typeof value === "bigint" || typeof value === "boolean") {
+        value = value.toString();
+        if (modifier && modifier !== "*") {
+          value = value.substring(0, parseInt(modifier, 10));
+        }
+        result.push(
+          encodeValue(operator, value, isKeyOperator(operator) ? key : "")
+        );
+      } else {
+        if (modifier === "*") {
+          if (Array.isArray(value)) {
+            value.filter(isDefined).forEach(function(value2) {
+              result.push(
+                encodeValue(operator, value2, isKeyOperator(operator) ? key : "")
+              );
+            });
+          } else {
+            Object.keys(value).forEach(function(k) {
+              if (isDefined(value[k])) {
+                result.push(encodeValue(operator, value[k], k));
+              }
+            });
+          }
+        } else {
+          const tmp = [];
+          if (Array.isArray(value)) {
+            value.filter(isDefined).forEach(function(value2) {
+              tmp.push(encodeValue(operator, value2));
+            });
+          } else {
+            Object.keys(value).forEach(function(k) {
+              if (isDefined(value[k])) {
+                tmp.push(encodeUnreserved(k));
+                tmp.push(encodeValue(operator, value[k].toString()));
+              }
+            });
+          }
+          if (isKeyOperator(operator)) {
+            result.push(encodeUnreserved(key) + "=" + tmp.join(","));
+          } else if (tmp.length !== 0) {
+            result.push(tmp.join(","));
+          }
+        }
+      }
+    } else {
+      if (operator === ";") {
+        if (isDefined(value)) {
+          result.push(encodeUnreserved(key));
+        }
+      } else if (value === "" && (operator === "&" || operator === "?")) {
+        result.push(encodeUnreserved(key) + "=");
+      } else if (value === "") {
+        result.push("");
+      }
+    }
+    return result;
+  }
+  function parseUrl(template) {
+    return {
+      expand: expand.bind(null, template)
+    };
+  }
+  function expand(template, context) {
+    var operators = ["+", "#", ".", "/", ";", "?", "&"];
+    template = template.replace(
+      /\{([^\{\}]+)\}|([^\{\}]+)/g,
+      function(_, expression, literal) {
+        if (expression) {
+          let operator = "";
+          const values = [];
+          if (operators.indexOf(expression.charAt(0)) !== -1) {
+            operator = expression.charAt(0);
+            expression = expression.substr(1);
+          }
+          expression.split(/,/g).forEach(function(variable) {
+            var tmp = /([^:\*]*)(?::(\d+)|(\*))?/.exec(variable);
+            values.push(
+              ...getValues(context, operator, tmp[1], tmp[2] || tmp[3])
+            );
+          });
+          if (operator && operator !== "+") {
+            var separator = ",";
+            if (operator === "?") {
+              separator = "&";
+            } else if (operator !== "#") {
+              separator = operator;
+            }
+            return (values.length !== 0 ? operator : "") + values.join(separator);
+          } else {
+            return values.join(",");
+          }
+        } else {
+          return encodeReserved(literal);
+        }
+      }
+    );
+    if (template === "/") {
+      return template;
+    } else {
+      return template.replace(/\/$/, "");
+    }
+  }
+  function parse(options) {
+    let method = options.method.toUpperCase();
+    let url = (options.url || "/").replace(/:([a-z]\w+)/g, "{$1}");
+    let headers = Object.assign({}, options.headers);
+    let body;
+    let parameters = omit(options, [
+      "method",
+      "baseUrl",
+      "url",
+      "headers",
+      "request",
+      "mediaType"
+    ]);
+    const urlVariableNames = extractUrlVariableNames(url);
+    url = parseUrl(url).expand(parameters);
+    if (!/^http/.test(url)) {
+      url = options.baseUrl + url;
+    }
+    const omittedParameters = Object.keys(options).filter((option) => urlVariableNames.includes(option)).concat("baseUrl");
+    const remainingParameters = omit(parameters, omittedParameters);
+    const isBinaryRequest = /application\/octet-stream/i.test(headers.accept);
+    if (!isBinaryRequest) {
+      if (options.mediaType.format) {
+        headers.accept = headers.accept.split(/,/).map(
+          (format) => format.replace(
+            /application\/vnd(\.\w+)(\.v3)?(\.\w+)?(\+json)?$/,
+            `application/vnd$1$2.${options.mediaType.format}`
+          )
+        ).join(",");
+      }
+      if (url.endsWith("/graphql")) {
+        if (options.mediaType.previews?.length) {
+          const previewsFromAcceptHeader = headers.accept.match(/(?<![\w-])[\w-]+(?=-preview)/g) || [];
+          headers.accept = previewsFromAcceptHeader.concat(options.mediaType.previews).map((preview) => {
+            const format = options.mediaType.format ? `.${options.mediaType.format}` : "+json";
+            return `application/vnd.github.${preview}-preview${format}`;
+          }).join(",");
+        }
+      }
+    }
+    if (["GET", "HEAD"].includes(method)) {
+      url = addQueryParameters(url, remainingParameters);
+    } else {
+      if ("data" in remainingParameters) {
+        body = remainingParameters.data;
+      } else {
+        if (Object.keys(remainingParameters).length) {
+          body = remainingParameters;
+        }
+      }
+    }
+    if (!headers["content-type"] && typeof body !== "undefined") {
+      headers["content-type"] = "application/json; charset=utf-8";
+    }
+    if (["PATCH", "PUT"].includes(method) && typeof body === "undefined") {
+      body = "";
+    }
+    return Object.assign(
+      { method, url, headers },
+      typeof body !== "undefined" ? { body } : null,
+      options.request ? { request: options.request } : null
+    );
+  }
+  function endpointWithDefaults(defaults, route, options) {
+    return parse(merge(defaults, route, options));
+  }
+  function withDefaults(oldDefaults, newDefaults) {
+    const DEFAULTS2 = merge(oldDefaults, newDefaults);
+    const endpoint2 = endpointWithDefaults.bind(null, DEFAULTS2);
+    return Object.assign(endpoint2, {
+      DEFAULTS: DEFAULTS2,
+      defaults: withDefaults.bind(null, DEFAULTS2),
+      merge: merge.bind(null, DEFAULTS2),
+      parse
+    });
+  }
+  var endpoint = withDefaults(null, DEFAULTS);
+
+  // node_modules/content-type/dist/index.js
+  /*!
+   * content-type
+   * Copyright(c) 2015 Douglas Christopher Wilson
+   * MIT Licensed
+   */
+  var SP = 32;
+  var HTAB = 9;
+  var SEMI = 59;
+  var EQ = 61;
+  var DQUOTE = 34;
+  var BSLASH = 92;
+  var COMMA = 44;
+  var LOWER_CASE = 1;
+  var OWS = 2;
+  var SEMI_FLAG = 4;
+  var COMMA_FLAG = 8;
+  var TOKEN_FLAG = 16;
+  var NON_ASCII = 65280;
+  var CASE_FLAGS = LOWER_CASE | NON_ASCII;
+  var CHAR_MAP = new Uint8Array(256);
+  CHAR_MAP[HTAB] |= OWS;
+  CHAR_MAP[SP] |= OWS;
+  CHAR_MAP[SEMI] |= SEMI_FLAG;
+  CHAR_MAP[COMMA] |= COMMA_FLAG;
+  for (let code = 128; code <= 255; code++) {
+    CHAR_MAP[code] |= LOWER_CASE;
+  }
+  for (const char of "!#$%&'*+-.^_`|~") {
+    CHAR_MAP[char.charCodeAt(0)] |= TOKEN_FLAG;
+  }
+  for (let code = 48; code <= 57; code++) {
+    CHAR_MAP[code] |= TOKEN_FLAG;
+  }
+  for (let code = 65; code <= 90; code++) {
+    CHAR_MAP[code] |= LOWER_CASE | TOKEN_FLAG;
+  }
+  for (let code = 97; code <= 122; code++) {
+    CHAR_MAP[code] |= TOKEN_FLAG;
+  }
+  var NullObject = /* @__PURE__ */ (() => {
+    const C = function() {
+    };
+    C.prototype = /* @__PURE__ */ Object.create(null);
+    return C;
+  })();
+  function parse2(header, options) {
+    const stopFlags = SEMI_FLAG | (options?.comma === true ? COMMA_FLAG : 0);
+    const len = header.length;
+    let valueStart = options?.start ?? 0;
+    while ((CHAR_MAP[header.charCodeAt(valueStart)] & OWS) !== 0) {
+      valueStart++;
+    }
+    let index = valueStart;
+    let typeFlags = 0;
+    let whitespace = -1;
+    let stop = options?.parameters === false ? COMMA_FLAG : 0;
+    while (index < len) {
+      const code = header.charCodeAt(index);
+      const flags = CHAR_MAP[code];
+      if ((flags & stopFlags) !== 0) {
+        stop |= flags & COMMA_FLAG;
+        break;
+      }
+      if ((flags & OWS) !== 0) {
+        if (whitespace === -1)
+          whitespace = index;
+      } else {
+        whitespace = -1;
+      }
+      typeFlags |= code & NON_ASCII | flags;
+      index++;
+    }
+    const valueEnd = whitespace === -1 ? index : whitespace;
+    const value = header.slice(valueStart, valueEnd);
+    const type = (typeFlags & CASE_FLAGS) === 0 ? value : value.toLowerCase();
+    if (index === len || stop !== 0) {
+      return { type, index, parameters: new NullObject() };
+    }
+    return parseParameters(header, type, index, len, stopFlags);
+  }
+  function parseParameters(header, type, index, len, stopFlags) {
+    const parameters = new NullObject();
+    parameter: while (index < len) {
+      index++;
+      while ((CHAR_MAP[header.charCodeAt(index)] & OWS) !== 0) {
+        index++;
+      }
+      const keyStart = index;
+      let keyFlags = 0;
+      let keyWhitespace = -1;
+      while (index < len) {
+        const code = header.charCodeAt(index);
+        const flags = CHAR_MAP[code];
+        if ((flags & stopFlags) !== 0) {
+          if ((flags & COMMA_FLAG) !== 0)
+            break parameter;
+          continue parameter;
+        }
+        if (code === EQ) {
+          const keyEnd = keyWhitespace === -1 ? index : keyWhitespace;
+          const value = header.slice(keyStart, keyEnd);
+          const key = (keyFlags & CASE_FLAGS) === 0 ? value : value.toLowerCase();
+          index++;
+          while ((CHAR_MAP[header.charCodeAt(index)] & OWS) !== 0) {
+            index++;
+          }
+          if (index < len && header.charCodeAt(index) === DQUOTE) {
+            const quotedStart = ++index;
+            let escaped = false;
+            while (index < len) {
+              const code2 = header.charCodeAt(index);
+              if (code2 === DQUOTE) {
+                if (parameters[key] === void 0) {
+                  parameters[key] = escaped ? unescapeQuotedPairs(header, quotedStart, index) : header.slice(quotedStart, index);
+                }
+                index++;
+                let stop2 = 0;
+                while (index < len) {
+                  const code3 = header.charCodeAt(index);
+                  const flags2 = CHAR_MAP[code3];
+                  if ((flags2 & stopFlags) !== 0) {
+                    stop2 = flags2 & COMMA_FLAG;
+                    break;
+                  }
+                  index++;
+                }
+                if (stop2 !== 0)
+                  break parameter;
+                continue parameter;
+              }
+              if (code2 === BSLASH && index + 1 < len) {
+                escaped = true;
+                index += 2;
+                continue;
+              }
+              index++;
+            }
+            continue parameter;
+          }
+          const valueStart = index;
+          let stop = 0;
+          let valueWhitespace = -1;
+          while (index < len) {
+            const code2 = header.charCodeAt(index);
+            const flags2 = CHAR_MAP[code2];
+            if ((flags2 & stopFlags) !== 0) {
+              stop = flags2 & COMMA_FLAG;
+              break;
+            }
+            if ((flags2 & OWS) !== 0) {
+              if (valueWhitespace === -1)
+                valueWhitespace = index;
+            } else {
+              valueWhitespace = -1;
+            }
+            index++;
+          }
+          if (parameters[key] === void 0) {
+            const valueEnd = valueWhitespace === -1 ? index : valueWhitespace;
+            parameters[key] = header.slice(valueStart, valueEnd);
+          }
+          if (stop !== 0)
+            break parameter;
+          continue parameter;
+        }
+        if ((flags & OWS) !== 0) {
+          if (keyWhitespace === -1)
+            keyWhitespace = index;
+        } else {
+          keyWhitespace = -1;
+        }
+        keyFlags |= code & NON_ASCII | flags;
+        index++;
+      }
+    }
+    return { type, index, parameters };
+  }
+  function unescapeQuotedPairs(str, start, end) {
+    let result = "";
+    for (let index = start; index < end; index++) {
+      if (str.charCodeAt(index) === BSLASH) {
+        result += str.slice(start, index);
+        start = ++index;
+      }
+    }
+    return result + str.slice(start, end);
+  }
+
+  // node_modules/json-with-bigint/json-with-bigint.js
+  var intRegex = /^-?\d+$/;
+  var noiseValue = /^-?\d+n+$/;
+  var originalStringify = JSON.stringify;
+  var originalParse = JSON.parse;
+  var customFormat = /^-?\d+n$/;
+  var bigIntsStringify = /([\[:])?"(-?\d+)n"($|\s*[,\}\]])/g;
+  var noiseStringify = /([\[:])?("-?\d+n+)n("$|"\s*[,\}\]])/g;
+  var isUnstringifiable = (val) => val === void 0 || typeof val === "function" || typeof val === "symbol";
+  var isRawJSON = (val) => typeof JSON.isRawJSON === "function" && JSON.isRawJSON(val);
+  var decodeMarkedString = (value) => {
+    if (typeof value !== "string") return value;
+    if (customFormat.test(value)) return BigInt(value.slice(0, -1));
+    if (noiseValue.test(value)) return value.slice(0, -1);
+    return value;
+  };
+  var applyUserReviver = (reviver, thisArg, key, value, context) => {
+    if (typeof reviver !== "function") return value;
+    return reviver.call(thisArg, key, value, context);
+  };
+  var stringifyIteratively = (rootValue, replacer, spaceParam) => {
+    let space = "";
+    if (typeof spaceParam === "number") {
+      space = " ".repeat(Math.min(10, Math.max(0, Math.floor(spaceParam))));
+    } else if (typeof spaceParam === "string") {
+      space = spaceParam.slice(0, 10);
+    }
+    const isFunctionReplacer = typeof replacer === "function";
+    const propertyList = Array.isArray(replacer) ? new Set(replacer.map(String)) : null;
+    const supportsRawJSON = "rawJSON" in JSON;
+    const prepareVal = (parent, key, val) => {
+      const isObject = val !== null && typeof val === "object";
+      const hasToJSON = isObject && typeof val.toJSON === "function";
+      if (hasToJSON) {
+        val = val.toJSON(key);
+      }
+      if (isFunctionReplacer) {
+        val = replacer.call(parent, key, val);
+      }
+      const isPostReplacerObject = val !== null && typeof val === "object";
+      if (isPostReplacerObject) {
+        const isPrimitiveWrapper = val instanceof Number || val instanceof String || val instanceof Boolean;
+        if (isPrimitiveWrapper) {
+          val = val.valueOf();
+        }
+      }
+      if (!supportsRawJSON && typeof val === "string" && noiseValue.test(val)) {
+        return val + "n";
+      }
+      if (typeof val === "bigint") {
+        if (supportsRawJSON) return JSON.rawJSON(val.toString());
+        return val.toString() + "n";
+      }
+      return val;
+    };
+    const rootProcessed = prepareVal({ "": rootValue }, "", rootValue);
+    if (isUnstringifiable(rootProcessed)) {
+      return void 0;
+    }
+    const isRootPrimitive = rootProcessed === null || typeof rootProcessed !== "object";
+    const isRootNativeRawJSON = isRawJSON(rootProcessed);
+    if (isRootPrimitive || isRootNativeRawJSON) {
+      return originalStringify(rootProcessed);
+    }
+    const createStackNode = (parent, key, val) => {
+      const isArray = Array.isArray(val);
+      return {
+        parent,
+        key,
+        val,
+        isArray,
+        length: isArray ? val.length : 0,
+        keys: isArray ? null : Object.keys(val),
+        index: 0,
+        first: true
+      };
+    };
+    const chunks = [];
+    let level = 0;
+    const stack = [createStackNode({ "": rootProcessed }, "", rootProcessed)];
+    const visited = new WeakSet([rootProcessed]);
+    while (stack.length > 0) {
+      const node = stack[stack.length - 1];
+      if (node.index === 0) {
+        chunks.push(node.isArray ? "[" : "{");
+        level++;
+      }
+      let isDone = false;
+      if (node.isArray) {
+        if (node.index < node.length) {
+          if (!node.first) chunks.push(",");
+          if (space) chunks.push("\n" + space.repeat(level));
+          const childRaw = node.val[node.index];
+          const childVal = prepareVal(node.val, String(node.index), childRaw);
+          if (isUnstringifiable(childVal)) {
+            chunks.push("null");
+            node.first = false;
+            node.index++;
+          } else {
+            const isComplexObject = childVal !== null && typeof childVal === "object";
+            const isNativeRaw = isRawJSON(childVal);
+            if (isComplexObject && !isNativeRaw) {
+              if (visited.has(childVal)) {
+                throw new TypeError("Converting circular structure to JSON");
+              }
+              visited.add(childVal);
+              stack.push(createStackNode(node.val, String(node.index), childVal));
+              node.first = false;
+              node.index++;
+            } else {
+              chunks.push(originalStringify(childVal));
+              node.first = false;
+              node.index++;
+            }
+          }
+        } else {
+          isDone = true;
+        }
+      } else {
+        while (node.index < node.keys.length) {
+          const k = node.keys[node.index++];
+          const isFilteredOutByArray = propertyList && !propertyList.has(k);
+          if (isFilteredOutByArray) continue;
+          const childRaw = node.val[k];
+          const childVal = prepareVal(node.val, k, childRaw);
+          if (isUnstringifiable(childVal)) continue;
+          if (!node.first) chunks.push(",");
+          if (space) {
+            chunks.push("\n" + space.repeat(level) + originalStringify(k) + ": ");
+          } else {
+            chunks.push(originalStringify(k) + ":");
+          }
+          const isComplexObject = childVal !== null && typeof childVal === "object";
+          const isNativeRaw = isRawJSON(childVal);
+          if (isComplexObject && !isNativeRaw) {
+            if (visited.has(childVal)) {
+              throw new TypeError("Converting circular structure to JSON");
+            }
+            visited.add(childVal);
+            stack.push(createStackNode(node.val, k, childVal));
+            node.first = false;
+            break;
+          } else {
+            chunks.push(originalStringify(childVal));
+            node.first = false;
+          }
+        }
+        const isNodeFullyProcessed = node.index >= node.keys.length && stack[stack.length - 1] === node;
+        if (isNodeFullyProcessed) {
+          isDone = true;
+        }
+      }
+      if (isDone) {
+        level--;
+        if (!node.first && space) chunks.push("\n" + space.repeat(level));
+        chunks.push(node.isArray ? "]" : "}");
+        visited.delete(node.val);
+        stack.pop();
+      }
+    }
+    return chunks.join("");
+  };
+  var createStringifyReplacer = (replacer, mapBigInt, markNoise) => {
+    const isFunctionReplacer = typeof replacer === "function";
+    const propertyList = Array.isArray(replacer) ? new Set(replacer.map(String)) : null;
+    let isTopLevel = true;
+    return function(key, val) {
+      const isPlainHolderObject = typeof this === "object" && this !== null && !Array.isArray(this);
+      const isFilteredKey = !isTopLevel && propertyList !== null && isPlainHolderObject && !propertyList.has(String(key));
+      isTopLevel = false;
+      if (isFilteredKey) return void 0;
+      if (isFunctionReplacer) {
+        val = replacer.call(this, key, val);
+      }
+      if (markNoise && typeof val === "string" && noiseValue.test(val)) {
+        return val + "n";
+      }
+      if (typeof val === "bigint") {
+        return mapBigInt(val);
+      }
+      return val;
+    };
+  };
+  var JSONStringify = (value, replacer, space) => {
+    try {
+      const supportsRawJSON = "rawJSON" in JSON;
+      if (supportsRawJSON) {
+        return originalStringify(
+          value,
+          createStringifyReplacer(
+            replacer,
+            (val) => JSON.rawJSON(val.toString()),
+            false
+          ),
+          space
+        );
+      }
+      if (!value && typeof value !== "bigint") {
+        return originalStringify(value, replacer, space);
+      }
+      const convertedToCustomJSON = originalStringify(
+        value,
+        createStringifyReplacer(replacer, (val) => val.toString() + "n", true),
+        space
+      );
+      if (convertedToCustomJSON === void 0) return void 0;
+      const processedJSON = convertedToCustomJSON.replace(
+        bigIntsStringify,
+        "$1$2$3"
+      );
+      return processedJSON.replace(noiseStringify, "$1$2$3");
+    } catch (error) {
+      if (error instanceof RangeError) {
+        const convertedJSON = stringifyIteratively(value, replacer, space);
+        if (convertedJSON === void 0) return void 0;
+        const supportsRawJSON = "rawJSON" in JSON;
+        if (supportsRawJSON) return convertedJSON;
+        const processedJSON = convertedJSON.replace(bigIntsStringify, "$1$2$3");
+        return processedJSON.replace(noiseStringify, "$1$2$3");
+      }
+      throw error;
+    }
+  };
+  var featureCache = /* @__PURE__ */ new Map();
+  var isContextSourceSupported = () => {
+    const parseFingerprint = JSON.parse.toString();
+    if (featureCache.has(parseFingerprint)) {
+      return featureCache.get(parseFingerprint);
+    }
+    try {
+      const result = JSON.parse(
+        "1",
+        (_, __, context) => !!context?.source && context.source === "1"
+      );
+      featureCache.set(parseFingerprint, result);
+      return result;
+    } catch {
+      featureCache.set(parseFingerprint, false);
+      return false;
+    }
+  };
+  var convertMarkedBigIntsReviver = function(key, value, context, userReviver) {
+    value = decodeMarkedString(value);
+    return applyUserReviver(userReviver, this, key, value, context);
+  };
+  var JSONParseV2 = (text, reviver) => {
+    return JSON.parse(text, function(key, value, context) {
+      const isNumber = typeof value === "number";
+      const isBigNumber = isNumber && (value > Number.MAX_SAFE_INTEGER || value < Number.MIN_SAFE_INTEGER);
+      const hasSource = context !== void 0 && typeof context.source === "string";
+      const isIntSource = hasSource && intRegex.test(context.source);
+      const isBigInt = isBigNumber && isIntSource;
+      if (isBigInt) value = BigInt(context.source);
+      return applyUserReviver(reviver, this, key, value, context);
+    });
+  };
+  var MAX_INT = Number.MAX_SAFE_INTEGER.toString();
+  var MAX_DIGITS = MAX_INT.length;
+  var stringsOrLargeNumbers = /"(?:[^"\\]|\\.)*"|-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?/g;
+  var noiseValueWithQuotes = /^"-?\d+n+"$/;
+  var jsonWhitespace = /* @__PURE__ */ new Set([" ", "	", "\r", "\n"]);
+  var isFollowedByColon = (text, startIndex) => {
+    let index = startIndex;
+    while (jsonWhitespace.has(text[index])) {
+      index++;
+    }
+    return text[index] === ":";
+  };
+  var applyReviverIteratively = (parsed, userReviver) => {
+    const rootHolder = { "": parsed };
+    const stack = [{ parent: rootHolder, key: "", visited: false }];
+    while (stack.length > 0) {
+      const node = stack[stack.length - 1];
+      if (!node.visited) {
+        node.visited = true;
+        const value = node.parent[node.key];
+        const isComplexObject = value !== null && typeof value === "object";
+        if (isComplexObject) {
+          const keys = Object.keys(value);
+          for (let i = keys.length - 1; i >= 0; i--) {
+            stack.push({ parent: value, key: keys[i], visited: false });
+          }
+        }
+      } else {
+        const { parent, key } = node;
+        let value = decodeMarkedString(parent[key]);
+        value = applyUserReviver(userReviver, parent, key, value);
+        const isDeleted = value === void 0;
+        if (isDeleted) {
+          Reflect.deleteProperty(parent, key);
+        } else {
+          Reflect.defineProperty(parent, key, {
+            value,
+            writable: true,
+            enumerable: true,
+            configurable: true
+          });
+        }
+        stack.pop();
+      }
+    }
+    return rootHolder[""];
+  };
+  var serializeBigInts = (text) => {
+    return text.replace(
+      stringsOrLargeNumbers,
+      (match, digits, fractional, exponential, offset) => {
+        const isString = match[0] === '"';
+        const isNoise = isString && noiseValueWithQuotes.test(match);
+        if (isNoise) {
+          const afterMatch = offset + match.length;
+          const isPropertyName = isFollowedByColon(text, afterMatch);
+          if (isPropertyName) return match;
+          return match.slice(0, -1) + 'n"';
+        }
+        const hasFractionalOrExponential = fractional || exponential;
+        const isLessThanMaxSafeInt = digits && (digits.length < MAX_DIGITS || digits.length === MAX_DIGITS && digits <= MAX_INT);
+        const isStandardValue = isString || hasFractionalOrExponential || isLessThanMaxSafeInt;
+        if (isStandardValue) return match;
+        return '"' + match + 'n"';
+      }
+    );
+  };
+  var createGuardedReviver = (reviver, onError) => {
+    if (typeof reviver !== "function") return reviver;
+    return function(...args) {
+      try {
+        return Reflect.apply(reviver, this, args);
+      } catch (error) {
+        onError();
+        throw error;
+      }
+    };
+  };
+  var JSONParse = (text, reviver) => {
+    if (typeof text !== "string" || !text) return originalParse(text, reviver);
+    let reviverFailed = false;
+    const guardedReviver = createGuardedReviver(reviver, () => {
+      reviverFailed = true;
+    });
+    try {
+      if (isContextSourceSupported()) return JSONParseV2(text, guardedReviver);
+      const serializedData = serializeBigInts(text);
+      return originalParse(serializedData, function(key, value, context) {
+        return convertMarkedBigIntsReviver.call(
+          this,
+          key,
+          value,
+          context,
+          guardedReviver
+        );
+      });
+    } catch (error) {
+      if (error instanceof RangeError && !reviverFailed) {
+        const serializedData = serializeBigInts(text);
+        const parsed = originalParse(serializedData);
+        return applyReviverIteratively(parsed, reviver);
+      }
+      throw error;
+    }
+  };
+
+  // node_modules/@octokit/request-error/dist-src/index.js
+  var RequestError = class extends Error {
+    constructor(message, statusCode, options) {
+      super(message, { cause: options.cause });
+      __publicField(this, "name");
+      /**
+       * http status code
+       */
+      __publicField(this, "status");
+      /**
+       * Request options that lead to the error.
+       */
+      __publicField(this, "request");
+      /**
+       * Response object if a response was received
+       */
+      __publicField(this, "response");
+      this.name = "HttpError";
+      this.status = Number.parseInt(statusCode);
+      if (Number.isNaN(this.status)) {
+        this.status = 0;
+      }
+      /* v8 ignore else -- @preserve -- Bug with vitest coverage where it sees an else branch that doesn't exist */
+      if ("response" in options) {
+        this.response = options.response;
+      }
+      const requestCopy = Object.assign({}, options.request);
+      if (options.request.headers.authorization) {
+        requestCopy.headers = Object.assign({}, options.request.headers, {
+          authorization: options.request.headers.authorization.replace(
+            /(?<! ) .*$/,
+            " [REDACTED]"
+          )
+        });
+      }
+      requestCopy.url = requestCopy.url.replace(/\bclient_secret=\w+/g, "client_secret=[REDACTED]").replace(/\baccess_token=\w+/g, "access_token=[REDACTED]");
+      this.request = requestCopy;
+    }
+  };
+
+  // node_modules/@octokit/request/dist-bundle/index.js
+  var VERSION2 = "10.0.19";
+  var defaults_default = {
+    headers: {
+      "user-agent": `octokit-request.js/${VERSION2} ${getUserAgent()}`
+    }
+  };
+  function isPlainObject2(value) {
+    if (typeof value !== "object" || value === null) return false;
+    if (Object.prototype.toString.call(value) !== "[object Object]") return false;
+    const proto = Object.getPrototypeOf(value);
+    if (proto === null) return true;
+    const Ctor = Object.prototype.hasOwnProperty.call(proto, "constructor") && proto.constructor;
+    return typeof Ctor === "function" && Ctor instanceof Ctor && Function.prototype.call(Ctor) === Function.prototype.call(value);
+  }
+  var noop = () => "";
+  async function fetchWrapper(requestOptions) {
+    const fetch = requestOptions.request?.fetch || globalThis.fetch;
+    if (!fetch) {
+      throw new Error(
+        "fetch is not set. Please pass a fetch implementation as new Octokit({ request: { fetch }}). Learn more at https://github.com/octokit/octokit.js/#fetch-missing"
+      );
+    }
+    const log = requestOptions.request?.log || console;
+    const parseSuccessResponseBody = requestOptions.request?.parseSuccessResponseBody !== false;
+    const body = isPlainObject2(requestOptions.body) || Array.isArray(requestOptions.body) ? JSONStringify(requestOptions.body) : requestOptions.body;
+    const requestHeaders = Object.fromEntries(
+      Object.entries(requestOptions.headers).map(([name, value]) => [
+        name,
+        String(value)
+      ])
+    );
+    let fetchResponse;
+    try {
+      fetchResponse = await fetch(requestOptions.url, {
+        method: requestOptions.method,
+        body,
+        redirect: requestOptions.request?.redirect,
+        headers: requestHeaders,
+        signal: requestOptions.request?.signal,
+        // duplex must be set if request.body is ReadableStream or Async Iterables.
+        // See https://fetch.spec.whatwg.org/#dom-requestinit-duplex.
+        ...requestOptions.body && { duplex: "half" }
+      });
+    } catch (error) {
+      let message = "Unknown Error";
+      if (error instanceof Error) {
+        if (error.name === "AbortError") {
+          error.status = 500;
+          throw error;
+        }
+        message = error.message;
+        if (error.name === "TypeError" && "cause" in error) {
+          if (error.cause instanceof Error) {
+            message = error.cause.message;
+          } else if (typeof error.cause === "string") {
+            message = error.cause;
+          }
+        }
+      }
+      const requestError = new RequestError(message, 500, {
+        request: requestOptions
+      });
+      requestError.cause = error;
+      throw requestError;
+    }
+    const status = fetchResponse.status;
+    const url = fetchResponse.url;
+    const responseHeaders = Object.fromEntries(fetchResponse.headers);
+    const octokitResponse = {
+      url,
+      status,
+      headers: responseHeaders,
+      data: ""
+    };
+    if ("deprecation" in responseHeaders) {
+      const matches = responseHeaders.link && responseHeaders.link.match(/<([^<>]+)>; rel="deprecation"/);
+      const deprecationLink = matches && matches.pop();
+      log.warn(
+        `[@octokit/request] "${requestOptions.method} ${requestOptions.url}" is deprecated. It is scheduled to be removed on ${responseHeaders.sunset}${deprecationLink ? `. See ${deprecationLink}` : ""}`
+      );
+    }
+    if (status === 204 || status === 205) {
+      return octokitResponse;
+    }
+    if (requestOptions.method === "HEAD") {
+      if (status < 400) {
+        return octokitResponse;
+      }
+      throw new RequestError(fetchResponse.statusText, status, {
+        response: octokitResponse,
+        request: requestOptions
+      });
+    }
+    if (status === 304) {
+      octokitResponse.data = await getResponseData(fetchResponse);
+      throw new RequestError("Not modified", status, {
+        response: octokitResponse,
+        request: requestOptions
+      });
+    }
+    if (status >= 400) {
+      octokitResponse.data = await getResponseData(fetchResponse);
+      throw new RequestError(toErrorMessage(octokitResponse.data), status, {
+        response: octokitResponse,
+        request: requestOptions
+      });
+    }
+    octokitResponse.data = parseSuccessResponseBody ? await getResponseData(fetchResponse) : fetchResponse.body;
+    return octokitResponse;
+  }
+  async function getResponseData(response) {
+    const contentType = response.headers.get("content-type");
+    if (!contentType) {
+      return response.text().catch(noop);
+    }
+    const mimetype = parse2(contentType);
+    if (isJSONResponse(mimetype)) {
+      let text = "";
+      try {
+        text = await response.text();
+        return JSONParse(text);
+      } catch (err) {
+        return text;
+      }
+    } else if (mimetype.type.startsWith("text/") || // `application/octet-stream` is the canonical "arbitrary binary" type
+    // (RFC 2046) and must never be decoded as text, even when the response
+    // carries a (misleading) `charset=utf-8` parameter — see #751.
+    mimetype.parameters.charset?.toLowerCase() === "utf-8" && mimetype.type !== "application/octet-stream") {
+      return response.text().catch(noop);
+    } else {
+      return response.arrayBuffer().catch(
+        /* v8 ignore next -- @preserve */
+        () => new ArrayBuffer(0)
+      );
+    }
+  }
+  function isJSONResponse(mimetype) {
+    return mimetype.type === "application/json" || mimetype.type === "application/graphql-response+json" || mimetype.type === "application/scim+json";
+  }
+  function toErrorMessage(data) {
+    if (typeof data === "string") {
+      return data;
+    }
+    if (data instanceof ArrayBuffer) {
+      return "Unknown error";
+    }
+    if (typeof data === "object" && data !== null && "message" in data) {
+      const objectData = data;
+      const suffix = "documentation_url" in objectData ? ` - ${objectData.documentation_url}` : "";
+      return Array.isArray(objectData.errors) ? `${objectData.message}: ${objectData.errors.map((v) => JSONStringify(v)).join(", ")}${suffix}` : `${objectData.message}${suffix}`;
+    }
+    return `Unknown error: ${JSONStringify(data)}`;
+  }
+  function withDefaults2(oldEndpoint, newDefaults) {
+    const endpoint2 = oldEndpoint.defaults(newDefaults);
+    const newApi = function(route, parameters) {
+      const endpointOptions = endpoint2.merge(route, parameters);
+      if (!endpointOptions.request || !endpointOptions.request.hook) {
+        return fetchWrapper(endpoint2.parse(endpointOptions));
+      }
+      const request2 = (route2, parameters2) => {
+        return fetchWrapper(
+          endpoint2.parse(endpoint2.merge(route2, parameters2))
+        );
+      };
+      Object.assign(request2, {
+        endpoint: endpoint2,
+        defaults: withDefaults2.bind(null, endpoint2)
+      });
+      return endpointOptions.request.hook(request2, endpointOptions);
+    };
+    return Object.assign(newApi, {
+      endpoint: endpoint2,
+      defaults: withDefaults2.bind(null, endpoint2)
+    });
+  }
+  var request = withDefaults2(endpoint, defaults_default);
+  /* v8 ignore next -- @preserve */
+  /* v8 ignore else -- @preserve */
+
+  // node_modules/@octokit/graphql/dist-bundle/index.js
+  var VERSION3 = "0.0.0-development";
+  function _buildMessageForResponseErrors(data) {
+    return `Request failed due to following response errors:
+` + data.errors.map((e) => ` - ${e.message}`).join("\n");
+  }
+  var GraphqlResponseError = class extends Error {
+    constructor(request2, headers, response) {
+      super(_buildMessageForResponseErrors(response));
+      __publicField(this, "request");
+      __publicField(this, "headers");
+      __publicField(this, "response");
+      __publicField(this, "name", "GraphqlResponseError");
+      __publicField(this, "errors");
+      __publicField(this, "data");
+      this.request = request2;
+      this.headers = headers;
+      this.response = response;
+      this.errors = response.errors;
+      this.data = response.data;
+      if (Error.captureStackTrace) {
+        Error.captureStackTrace(this, this.constructor);
+      }
+    }
+  };
+  var NON_VARIABLE_OPTIONS = [
+    "method",
+    "baseUrl",
+    "url",
+    "headers",
+    "request",
+    "query",
+    "mediaType",
+    "operationName"
+  ];
+  var FORBIDDEN_VARIABLE_OPTIONS = ["query", "method", "url"];
+  var GHES_V3_SUFFIX_REGEX = /\/api\/v3\/?$/;
+  function graphql(request2, query, options) {
+    if (options) {
+      if (typeof query === "string" && "query" in options) {
+        return Promise.reject(
+          new Error(`[@octokit/graphql] "query" cannot be used as variable name`)
+        );
+      }
+      for (const key in options) {
+        if (!FORBIDDEN_VARIABLE_OPTIONS.includes(key)) continue;
+        return Promise.reject(
+          new Error(
+            `[@octokit/graphql] "${key}" cannot be used as variable name`
+          )
+        );
+      }
+    }
+    const parsedOptions = typeof query === "string" ? Object.assign({ query }, options) : query;
+    const requestOptions = Object.keys(
+      parsedOptions
+    ).reduce((result, key) => {
+      if (NON_VARIABLE_OPTIONS.includes(key)) {
+        result[key] = parsedOptions[key];
+        return result;
+      }
+      if (!result.variables) {
+        result.variables = {};
+      }
+      result.variables[key] = parsedOptions[key];
+      return result;
+    }, {});
+    const baseUrl = parsedOptions.baseUrl || request2.endpoint.DEFAULTS.baseUrl;
+    if (GHES_V3_SUFFIX_REGEX.test(baseUrl)) {
+      requestOptions.url = baseUrl.replace(GHES_V3_SUFFIX_REGEX, "/api/graphql");
+    }
+    return request2(requestOptions).then((response) => {
+      if (response.data.errors) {
+        const headers = {};
+        for (const key of Object.keys(response.headers)) {
+          headers[key] = response.headers[key];
+        }
+        throw new GraphqlResponseError(
+          requestOptions,
+          headers,
+          response.data
+        );
+      }
+      return response.data.data;
+    });
+  }
+  function withDefaults3(request2, newDefaults) {
+    const newRequest = request2.defaults(newDefaults);
+    const newApi = (query, options) => {
+      return graphql(newRequest, query, options);
+    };
+    return Object.assign(newApi, {
+      defaults: withDefaults3.bind(null, newRequest),
+      endpoint: newRequest.endpoint
+    });
+  }
+  var graphql2 = withDefaults3(request, {
+    headers: {
+      "user-agent": `octokit-graphql.js/${VERSION3} ${getUserAgent()}`
+    },
+    method: "POST",
+    url: "/graphql"
+  });
+  function withCustomRequest(customRequest) {
+    return withDefaults3(customRequest, {
+      method: "POST",
+      url: "/graphql"
+    });
+  }
+  /* v8 ignore if -- @preserve */
+
+  // node_modules/@octokit/auth-token/dist-bundle/index.js
+  var b64url = "(?:[a-zA-Z0-9_-]+)";
+  var sep = "\\.";
+  var jwtRE = new RegExp(`^${b64url}${sep}${b64url}${sep}${b64url}$`);
+  var isJWT = jwtRE.test.bind(jwtRE);
+  async function auth(token) {
+    const isApp = isJWT(token);
+    const isInstallation = token.startsWith("v1.") || token.startsWith("ghs_");
+    const isUserToServer = token.startsWith("ghu_");
+    const tokenType = isApp ? "app" : isInstallation ? "installation" : isUserToServer ? "user-to-server" : "oauth";
+    return {
+      type: "token",
+      token,
+      tokenType
+    };
+  }
+  function withAuthorizationPrefix(token) {
+    if (token.split(/\./).length === 3) {
+      return `bearer ${token}`;
+    }
+    return `token ${token}`;
+  }
+  async function hook(token, request2, route, parameters) {
+    const endpoint2 = request2.endpoint.merge(
+      route,
+      parameters
+    );
+    endpoint2.headers.authorization = withAuthorizationPrefix(token);
+    return request2(endpoint2);
+  }
+  var createTokenAuth = function createTokenAuth2(token) {
+    if (!token) {
+      throw new Error("[@octokit/auth-token] No token passed to createTokenAuth");
+    }
+    if (typeof token !== "string") {
+      throw new Error(
+        "[@octokit/auth-token] Token passed to createTokenAuth is not a string"
+      );
+    }
+    token = token.replace(/^(token|bearer) +/i, "");
+    return Object.assign(auth.bind(null, token), {
+      hook: hook.bind(null, token)
+    });
+  };
+
+  // node_modules/@octokit/core/dist-src/version.js
+  var VERSION4 = "7.0.8";
+
+  // node_modules/@octokit/core/dist-src/index.js
+  var noop2 = () => {
+  };
+  var consoleWarn = console.warn.bind(console);
+  var consoleError = console.error.bind(console);
+  function createLogger(logger = {}) {
+    if (typeof logger.debug !== "function") {
+      logger.debug = noop2;
+    }
+    if (typeof logger.info !== "function") {
+      logger.info = noop2;
+    }
+    if (typeof logger.warn !== "function") {
+      logger.warn = consoleWarn;
+    }
+    if (typeof logger.error !== "function") {
+      logger.error = consoleError;
+    }
+    return logger;
+  }
+  var userAgentTrail = `octokit-core.js/${VERSION4} ${getUserAgent()}`;
+  var Octokit = class {
+    constructor(options = {}) {
+      // assigned during constructor
+      __publicField(this, "request");
+      __publicField(this, "graphql");
+      __publicField(this, "log");
+      __publicField(this, "hook");
+      // TODO: type `octokit.auth` based on passed options.authStrategy
+      __publicField(this, "auth");
+      const hook2 = new before_after_hook_default.Collection();
+      const requestDefaults = {
+        baseUrl: request.endpoint.DEFAULTS.baseUrl,
+        headers: {},
+        request: Object.assign({}, options.request, {
+          // @ts-ignore internal usage only, no need to type
+          hook: hook2.bind(null, "request")
+        }),
+        mediaType: {
+          previews: [],
+          format: ""
+        }
+      };
+      requestDefaults.headers["user-agent"] = options.userAgent ? `${options.userAgent} ${userAgentTrail}` : userAgentTrail;
+      if (options.baseUrl) {
+        requestDefaults.baseUrl = options.baseUrl;
+      }
+      if (options.previews) {
+        requestDefaults.mediaType.previews = options.previews;
+      }
+      if (options.timeZone) {
+        requestDefaults.headers["time-zone"] = options.timeZone;
+      }
+      this.request = request.defaults(requestDefaults);
+      this.graphql = withCustomRequest(this.request).defaults(requestDefaults);
+      this.log = createLogger(options.log);
+      this.hook = hook2;
+      if (!options.authStrategy) {
+        if (!options.auth) {
+          this.auth = async () => ({
+            type: "unauthenticated"
+          });
+        } else {
+          const auth2 = createTokenAuth(options.auth);
+          hook2.wrap("request", auth2.hook);
+          this.auth = auth2;
+        }
+      } else {
+        const { authStrategy, ...otherOptions } = options;
+        const auth2 = authStrategy(
+          Object.assign(
+            {
+              request: this.request,
+              log: this.log,
+              // we pass the current octokit instance as well as its constructor options
+              // to allow for authentication strategies that return a new octokit instance
+              // that shares the same internal state as the current one. The original
+              // requirement for this was the "event-octokit" authentication strategy
+              // of https://github.com/probot/octokit-auth-probot.
+              octokit: this,
+              octokitOptions: otherOptions
+            },
+            options.auth
+          )
+        );
+        hook2.wrap("request", auth2.hook);
+        this.auth = auth2;
+      }
+      const classConstructor = this.constructor;
+      for (let i = 0; i < classConstructor.plugins.length; ++i) {
+        Object.assign(this, classConstructor.plugins[i](this, options));
+      }
+    }
+    static defaults(defaults) {
+      const OctokitWithDefaults = class extends this {
+        constructor(...args) {
+          const options = args[0] || {};
+          if (typeof defaults === "function") {
+            super(defaults(options));
+            return;
+          }
+          super(
+            Object.assign(
+              {},
+              defaults,
+              options,
+              options.userAgent && defaults.userAgent ? {
+                userAgent: `${options.userAgent} ${defaults.userAgent}`
+              } : null
+            )
+          );
+        }
+      };
+      return OctokitWithDefaults;
+    }
+    /**
+     * Attach a plugin (or many) to your Octokit instance.
+     *
+     * @example
+     * const API = Octokit.plugin(plugin1, plugin2, plugin3, ...)
+     */
+    static plugin(...newPlugins) {
+      var _a;
+      const currentPlugins = this.plugins;
+      const NewOctokit = (_a = class extends this {
+      }, __publicField(_a, "plugins", currentPlugins.concat(
+        newPlugins.filter((plugin) => !currentPlugins.includes(plugin))
+      )), _a);
+      return NewOctokit;
+    }
+  };
+  __publicField(Octokit, "VERSION", VERSION4);
+  __publicField(Octokit, "plugins", []);
+
+  // node_modules/@octokit/plugin-request-log/dist-src/version.js
+  var VERSION5 = "6.0.0";
+
+  // node_modules/@octokit/plugin-request-log/dist-src/index.js
+  function requestLog(octokit) {
+    octokit.hook.wrap("request", (request2, options) => {
+      octokit.log.debug("request", options);
+      const start = Date.now();
+      const requestOptions = octokit.request.endpoint.parse(options);
+      const path = requestOptions.url.replace(options.baseUrl, "");
+      return request2(options).then((response) => {
+        const requestId = response.headers["x-github-request-id"];
+        octokit.log.info(
+          `${requestOptions.method} ${path} - ${response.status} with id ${requestId} in ${Date.now() - start}ms`
+        );
+        return response;
+      }).catch((error) => {
+        const requestId = error.response?.headers["x-github-request-id"] || "UNKNOWN";
+        octokit.log.error(
+          `${requestOptions.method} ${path} - ${error.status} with id ${requestId} in ${Date.now() - start}ms`
+        );
+        throw error;
+      });
+    });
+  }
+  requestLog.VERSION = VERSION5;
+
+  // node_modules/@octokit/plugin-paginate-rest/dist-bundle/index.js
+  var VERSION6 = "0.0.0-development";
+  function normalizePaginatedListResponse(response) {
+    if (!response.data) {
+      return {
+        ...response,
+        data: []
+      };
+    }
+    const responseNeedsNormalization = ("total_count" in response.data || "total_commits" in response.data) && !("url" in response.data);
+    if (!responseNeedsNormalization) return response;
+    const incompleteResults = response.data.incomplete_results;
+    const repositorySelection = response.data.repository_selection;
+    const totalCount = response.data.total_count;
+    const totalCommits = response.data.total_commits;
+    delete response.data.incomplete_results;
+    delete response.data.repository_selection;
+    delete response.data.total_count;
+    delete response.data.total_commits;
+    const namespaceKey = Object.keys(response.data)[0];
+    const data = response.data[namespaceKey];
+    response.data = data;
+    if (typeof incompleteResults !== "undefined") {
+      response.data.incomplete_results = incompleteResults;
+    }
+    if (typeof repositorySelection !== "undefined") {
+      response.data.repository_selection = repositorySelection;
+    }
+    response.data.total_count = totalCount;
+    response.data.total_commits = totalCommits;
+    return response;
+  }
+  function iterator(octokit, route, parameters) {
+    const options = typeof route === "function" ? route.endpoint(parameters) : octokit.request.endpoint(route, parameters);
+    const requestMethod = typeof route === "function" ? route : octokit.request;
+    const method = options.method;
+    const headers = options.headers;
+    let url = options.url;
+    return {
+      [Symbol.asyncIterator]: () => ({
+        async next() {
+          if (!url) return { done: true };
+          try {
+            const response = await requestMethod({ method, url, headers });
+            const normalizedResponse = normalizePaginatedListResponse(response);
+            url = ((normalizedResponse.headers.link || "").match(
+              /<([^<>]+)>;\s*rel="next"/
+            ) || [])[1];
+            if (!url && "total_commits" in normalizedResponse.data) {
+              const parsedUrl = new URL(normalizedResponse.url);
+              const params = parsedUrl.searchParams;
+              const page = parseInt(params.get("page") || "1", 10);
+              const per_page = parseInt(params.get("per_page") || "250", 10);
+              if (page * per_page < normalizedResponse.data.total_commits) {
+                params.set("page", String(page + 1));
+                url = parsedUrl.toString();
+              }
+            }
+            return { value: normalizedResponse };
+          } catch (error) {
+            if (error.status !== 409) throw error;
+            url = "";
+            return {
+              value: {
+                status: 200,
+                headers: {},
+                data: []
+              }
+            };
+          }
+        }
+      })
+    };
+  }
+  function paginate(octokit, route, parameters, mapFn) {
+    if (typeof parameters === "function") {
+      mapFn = parameters;
+      parameters = void 0;
+    }
+    return gather(
+      octokit,
+      [],
+      iterator(octokit, route, parameters)[Symbol.asyncIterator](),
+      mapFn
+    );
+  }
+  function gather(octokit, results, iterator2, mapFn) {
+    return iterator2.next().then((result) => {
+      if (result.done) {
+        return results;
+      }
+      let earlyExit = false;
+      function done() {
+        earlyExit = true;
+      }
+      results = results.concat(
+        mapFn ? mapFn(result.value, done) : result.value.data
+      );
+      if (earlyExit) {
+        return results;
+      }
+      return gather(octokit, results, iterator2, mapFn);
+    });
+  }
+  var composePaginateRest = Object.assign(paginate, {
+    iterator
+  });
+  function paginateRest(octokit) {
+    return {
+      paginate: Object.assign(paginate.bind(null, octokit), {
+        iterator: iterator.bind(null, octokit)
+      })
+    };
+  }
+  paginateRest.VERSION = VERSION6;
+
+  // node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/version.js
+  var VERSION7 = "17.0.0";
+
+  // node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/generated/endpoints.js
+  var Endpoints = {
+    actions: {
+      addCustomLabelsToSelfHostedRunnerForOrg: [
+        "POST /orgs/{org}/actions/runners/{runner_id}/labels"
+      ],
+      addCustomLabelsToSelfHostedRunnerForRepo: [
+        "POST /repos/{owner}/{repo}/actions/runners/{runner_id}/labels"
+      ],
+      addRepoAccessToSelfHostedRunnerGroupInOrg: [
+        "PUT /orgs/{org}/actions/runner-groups/{runner_group_id}/repositories/{repository_id}"
+      ],
+      addSelectedRepoToOrgSecret: [
+        "PUT /orgs/{org}/actions/secrets/{secret_name}/repositories/{repository_id}"
+      ],
+      addSelectedRepoToOrgVariable: [
+        "PUT /orgs/{org}/actions/variables/{name}/repositories/{repository_id}"
+      ],
+      approveWorkflowRun: [
+        "POST /repos/{owner}/{repo}/actions/runs/{run_id}/approve"
+      ],
+      cancelWorkflowRun: [
+        "POST /repos/{owner}/{repo}/actions/runs/{run_id}/cancel"
+      ],
+      createEnvironmentVariable: [
+        "POST /repos/{owner}/{repo}/environments/{environment_name}/variables"
+      ],
+      createHostedRunnerForOrg: ["POST /orgs/{org}/actions/hosted-runners"],
+      createOrUpdateEnvironmentSecret: [
+        "PUT /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}"
+      ],
+      createOrUpdateOrgSecret: ["PUT /orgs/{org}/actions/secrets/{secret_name}"],
+      createOrUpdateRepoSecret: [
+        "PUT /repos/{owner}/{repo}/actions/secrets/{secret_name}"
+      ],
+      createOrgVariable: ["POST /orgs/{org}/actions/variables"],
+      createRegistrationTokenForOrg: [
+        "POST /orgs/{org}/actions/runners/registration-token"
+      ],
+      createRegistrationTokenForRepo: [
+        "POST /repos/{owner}/{repo}/actions/runners/registration-token"
+      ],
+      createRemoveTokenForOrg: ["POST /orgs/{org}/actions/runners/remove-token"],
+      createRemoveTokenForRepo: [
+        "POST /repos/{owner}/{repo}/actions/runners/remove-token"
+      ],
+      createRepoVariable: ["POST /repos/{owner}/{repo}/actions/variables"],
+      createWorkflowDispatch: [
+        "POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches"
+      ],
+      deleteActionsCacheById: [
+        "DELETE /repos/{owner}/{repo}/actions/caches/{cache_id}"
+      ],
+      deleteActionsCacheByKey: [
+        "DELETE /repos/{owner}/{repo}/actions/caches{?key,ref}"
+      ],
+      deleteArtifact: [
+        "DELETE /repos/{owner}/{repo}/actions/artifacts/{artifact_id}"
+      ],
+      deleteCustomImageFromOrg: [
+        "DELETE /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}"
+      ],
+      deleteCustomImageVersionFromOrg: [
+        "DELETE /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions/{version}"
+      ],
+      deleteEnvironmentSecret: [
+        "DELETE /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}"
+      ],
+      deleteEnvironmentVariable: [
+        "DELETE /repos/{owner}/{repo}/environments/{environment_name}/variables/{name}"
+      ],
+      deleteHostedRunnerForOrg: [
+        "DELETE /orgs/{org}/actions/hosted-runners/{hosted_runner_id}"
+      ],
+      deleteOrgSecret: ["DELETE /orgs/{org}/actions/secrets/{secret_name}"],
+      deleteOrgVariable: ["DELETE /orgs/{org}/actions/variables/{name}"],
+      deleteRepoSecret: [
+        "DELETE /repos/{owner}/{repo}/actions/secrets/{secret_name}"
+      ],
+      deleteRepoVariable: [
+        "DELETE /repos/{owner}/{repo}/actions/variables/{name}"
+      ],
+      deleteSelfHostedRunnerFromOrg: [
+        "DELETE /orgs/{org}/actions/runners/{runner_id}"
+      ],
+      deleteSelfHostedRunnerFromRepo: [
+        "DELETE /repos/{owner}/{repo}/actions/runners/{runner_id}"
+      ],
+      deleteWorkflowRun: ["DELETE /repos/{owner}/{repo}/actions/runs/{run_id}"],
+      deleteWorkflowRunLogs: [
+        "DELETE /repos/{owner}/{repo}/actions/runs/{run_id}/logs"
+      ],
+      disableSelectedRepositoryGithubActionsOrganization: [
+        "DELETE /orgs/{org}/actions/permissions/repositories/{repository_id}"
+      ],
+      disableWorkflow: [
+        "PUT /repos/{owner}/{repo}/actions/workflows/{workflow_id}/disable"
+      ],
+      downloadArtifact: [
+        "GET /repos/{owner}/{repo}/actions/artifacts/{artifact_id}/{archive_format}"
+      ],
+      downloadJobLogsForWorkflowRun: [
+        "GET /repos/{owner}/{repo}/actions/jobs/{job_id}/logs"
+      ],
+      downloadWorkflowRunAttemptLogs: [
+        "GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/logs"
+      ],
+      downloadWorkflowRunLogs: [
+        "GET /repos/{owner}/{repo}/actions/runs/{run_id}/logs"
+      ],
+      enableSelectedRepositoryGithubActionsOrganization: [
+        "PUT /orgs/{org}/actions/permissions/repositories/{repository_id}"
+      ],
+      enableWorkflow: [
+        "PUT /repos/{owner}/{repo}/actions/workflows/{workflow_id}/enable"
+      ],
+      forceCancelWorkflowRun: [
+        "POST /repos/{owner}/{repo}/actions/runs/{run_id}/force-cancel"
+      ],
+      generateRunnerJitconfigForOrg: [
+        "POST /orgs/{org}/actions/runners/generate-jitconfig"
+      ],
+      generateRunnerJitconfigForRepo: [
+        "POST /repos/{owner}/{repo}/actions/runners/generate-jitconfig"
+      ],
+      getActionsCacheList: ["GET /repos/{owner}/{repo}/actions/caches"],
+      getActionsCacheUsage: ["GET /repos/{owner}/{repo}/actions/cache/usage"],
+      getActionsCacheUsageByRepoForOrg: [
+        "GET /orgs/{org}/actions/cache/usage-by-repository"
+      ],
+      getActionsCacheUsageForOrg: ["GET /orgs/{org}/actions/cache/usage"],
+      getAllowedActionsOrganization: [
+        "GET /orgs/{org}/actions/permissions/selected-actions"
+      ],
+      getAllowedActionsRepository: [
+        "GET /repos/{owner}/{repo}/actions/permissions/selected-actions"
+      ],
+      getArtifact: ["GET /repos/{owner}/{repo}/actions/artifacts/{artifact_id}"],
+      getCustomImageForOrg: [
+        "GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}"
+      ],
+      getCustomImageVersionForOrg: [
+        "GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions/{version}"
+      ],
+      getCustomOidcSubClaimForRepo: [
+        "GET /repos/{owner}/{repo}/actions/oidc/customization/sub"
+      ],
+      getEnvironmentPublicKey: [
+        "GET /repos/{owner}/{repo}/environments/{environment_name}/secrets/public-key"
+      ],
+      getEnvironmentSecret: [
+        "GET /repos/{owner}/{repo}/environments/{environment_name}/secrets/{secret_name}"
+      ],
+      getEnvironmentVariable: [
+        "GET /repos/{owner}/{repo}/environments/{environment_name}/variables/{name}"
+      ],
+      getGithubActionsDefaultWorkflowPermissionsOrganization: [
+        "GET /orgs/{org}/actions/permissions/workflow"
+      ],
+      getGithubActionsDefaultWorkflowPermissionsRepository: [
+        "GET /repos/{owner}/{repo}/actions/permissions/workflow"
+      ],
+      getGithubActionsPermissionsOrganization: [
+        "GET /orgs/{org}/actions/permissions"
+      ],
+      getGithubActionsPermissionsRepository: [
+        "GET /repos/{owner}/{repo}/actions/permissions"
+      ],
+      getHostedRunnerForOrg: [
+        "GET /orgs/{org}/actions/hosted-runners/{hosted_runner_id}"
+      ],
+      getHostedRunnersGithubOwnedImagesForOrg: [
+        "GET /orgs/{org}/actions/hosted-runners/images/github-owned"
+      ],
+      getHostedRunnersLimitsForOrg: [
+        "GET /orgs/{org}/actions/hosted-runners/limits"
+      ],
+      getHostedRunnersMachineSpecsForOrg: [
+        "GET /orgs/{org}/actions/hosted-runners/machine-sizes"
+      ],
+      getHostedRunnersPartnerImagesForOrg: [
+        "GET /orgs/{org}/actions/hosted-runners/images/partner"
+      ],
+      getHostedRunnersPlatformsForOrg: [
+        "GET /orgs/{org}/actions/hosted-runners/platforms"
+      ],
+      getJobForWorkflowRun: ["GET /repos/{owner}/{repo}/actions/jobs/{job_id}"],
+      getOrgPublicKey: ["GET /orgs/{org}/actions/secrets/public-key"],
+      getOrgSecret: ["GET /orgs/{org}/actions/secrets/{secret_name}"],
+      getOrgVariable: ["GET /orgs/{org}/actions/variables/{name}"],
+      getPendingDeploymentsForRun: [
+        "GET /repos/{owner}/{repo}/actions/runs/{run_id}/pending_deployments"
+      ],
+      getRepoPermissions: [
+        "GET /repos/{owner}/{repo}/actions/permissions",
+        {},
+        { renamed: ["actions", "getGithubActionsPermissionsRepository"] }
+      ],
+      getRepoPublicKey: ["GET /repos/{owner}/{repo}/actions/secrets/public-key"],
+      getRepoSecret: ["GET /repos/{owner}/{repo}/actions/secrets/{secret_name}"],
+      getRepoVariable: ["GET /repos/{owner}/{repo}/actions/variables/{name}"],
+      getReviewsForRun: [
+        "GET /repos/{owner}/{repo}/actions/runs/{run_id}/approvals"
+      ],
+      getSelfHostedRunnerForOrg: ["GET /orgs/{org}/actions/runners/{runner_id}"],
+      getSelfHostedRunnerForRepo: [
+        "GET /repos/{owner}/{repo}/actions/runners/{runner_id}"
+      ],
+      getWorkflow: ["GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}"],
+      getWorkflowAccessToRepository: [
+        "GET /repos/{owner}/{repo}/actions/permissions/access"
+      ],
+      getWorkflowRun: ["GET /repos/{owner}/{repo}/actions/runs/{run_id}"],
+      getWorkflowRunAttempt: [
+        "GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}"
+      ],
+      getWorkflowRunUsage: [
+        "GET /repos/{owner}/{repo}/actions/runs/{run_id}/timing"
+      ],
+      getWorkflowUsage: [
+        "GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}/timing"
+      ],
+      listArtifactsForRepo: ["GET /repos/{owner}/{repo}/actions/artifacts"],
+      listCustomImageVersionsForOrg: [
+        "GET /orgs/{org}/actions/hosted-runners/images/custom/{image_definition_id}/versions"
+      ],
+      listCustomImagesForOrg: [
+        "GET /orgs/{org}/actions/hosted-runners/images/custom"
+      ],
+      listEnvironmentSecrets: [
+        "GET /repos/{owner}/{repo}/environments/{environment_name}/secrets"
+      ],
+      listEnvironmentVariables: [
+        "GET /repos/{owner}/{repo}/environments/{environment_name}/variables"
+      ],
+      listGithubHostedRunnersInGroupForOrg: [
+        "GET /orgs/{org}/actions/runner-groups/{runner_group_id}/hosted-runners"
+      ],
+      listHostedRunnersForOrg: ["GET /orgs/{org}/actions/hosted-runners"],
+      listJobsForWorkflowRun: [
+        "GET /repos/{owner}/{repo}/actions/runs/{run_id}/jobs"
+      ],
+      listJobsForWorkflowRunAttempt: [
+        "GET /repos/{owner}/{repo}/actions/runs/{run_id}/attempts/{attempt_number}/jobs"
+      ],
+      listLabelsForSelfHostedRunnerForOrg: [
+        "GET /orgs/{org}/actions/runners/{runner_id}/labels"
+      ],
+      listLabelsForSelfHostedRunnerForRepo: [
+        "GET /repos/{owner}/{repo}/actions/runners/{runner_id}/labels"
+      ],
+      listOrgSecrets: ["GET /orgs/{org}/actions/secrets"],
+      listOrgVariables: ["GET /orgs/{org}/actions/variables"],
+      listRepoOrganizationSecrets: [
+        "GET /repos/{owner}/{repo}/actions/organization-secrets"
+      ],
+      listRepoOrganizationVariables: [
+        "GET /repos/{owner}/{repo}/actions/organization-variables"
+      ],
+      listRepoSecrets: ["GET /repos/{owner}/{repo}/actions/secrets"],
+      listRepoVariables: ["GET /repos/{owner}/{repo}/actions/variables"],
+      listRepoWorkflows: ["GET /repos/{owner}/{repo}/actions/workflows"],
+      listRunnerApplicationsForOrg: ["GET /orgs/{org}/actions/runners/downloads"],
+      listRunnerApplicationsForRepo: [
+        "GET /repos/{owner}/{repo}/actions/runners/downloads"
+      ],
+      listSelectedReposForOrgSecret: [
+        "GET /orgs/{org}/actions/secrets/{secret_name}/repositories"
+      ],
+      listSelectedReposForOrgVariable: [
+        "GET /orgs/{org}/actions/variables/{name}/repositories"
+      ],
+      listSelectedRepositoriesEnabledGithubActionsOrganization: [
+        "GET /orgs/{org}/actions/permissions/repositories"
+      ],
+      listSelfHostedRunnersForOrg: ["GET /orgs/{org}/actions/runners"],
+      listSelfHostedRunnersForRepo: ["GET /repos/{owner}/{repo}/actions/runners"],
+      listWorkflowRunArtifacts: [
+        "GET /repos/{owner}/{repo}/actions/runs/{run_id}/artifacts"
+      ],
+      listWorkflowRuns: [
+        "GET /repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs"
+      ],
+      listWorkflowRunsForRepo: ["GET /repos/{owner}/{repo}/actions/runs"],
+      reRunJobForWorkflowRun: [
+        "POST /repos/{owner}/{repo}/actions/jobs/{job_id}/rerun"
+      ],
+      reRunWorkflow: ["POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun"],
+      reRunWorkflowFailedJobs: [
+        "POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun-failed-jobs"
+      ],
+      removeAllCustomLabelsFromSelfHostedRunnerForOrg: [
+        "DELETE /orgs/{org}/actions/runners/{runner_id}/labels"
+      ],
+      removeAllCustomLabelsFromSelfHostedRunnerForRepo: [
+        "DELETE /repos/{owner}/{repo}/actions/runners/{runner_id}/labels"
+      ],
+      removeCustomLabelFromSelfHostedRunnerForOrg: [
+        "DELETE /orgs/{org}/actions/runners/{runner_id}/labels/{name}"
+      ],
+      removeCustomLabelFromSelfHostedRunnerForRepo: [
+        "DELETE /repos/{owner}/{repo}/actions/runners/{runner_id}/labels/{name}"
+      ],
+      removeSelectedRepoFromOrgSecret: [
+        "DELETE /orgs/{org}/actions/secrets/{secret_name}/repositories/{repository_id}"
+      ],
+      removeSelectedRepoFromOrgVariable: [
+        "DELETE /orgs/{org}/actions/variables/{name}/repositories/{repository_id}"
+      ],
+      reviewCustomGatesForRun: [
+        "POST /repos/{owner}/{repo}/actions/runs/{run_id}/deployment_protection_rule"
+      ],
+      reviewPendingDeploymentsForRun: [
+        "POST /repos/{owner}/{repo}/actions/runs/{run_id}/pending_deployments"
+      ],
+      setAllowedActionsOrganization: [
+        "PUT /orgs/{org}/actions/permissions/selected-actions"
+      ],
+      setAllowedActionsRepository: [
+        "PUT /repos/{owner}/{repo}/actions/permissions/selected-actions"
+      ],
+      setCustomLabelsForSelfHostedRunnerForOrg: [
+        "PUT /orgs/{org}/actions/runners/{runner_id}/labels"
+      ],
+      setCustomLabelsForSelfHostedRunnerForRepo: [
+        "PUT /repos/{owner}/{repo}/actions/runners/{runner_id}/labels"
+      ],
+      setCustomOidcSubClaimForRepo: [
+        "PUT /repos/{owner}/{repo}/actions/oidc/customization/sub"
+      ],
+      setGithubActionsDefaultWorkflowPermissionsOrganization: [
+        "PUT /orgs/{org}/actions/permissions/workflow"
+      ],
+      setGithubActionsDefaultWorkflowPermissionsRepository: [
+        "PUT /repos/{owner}/{repo}/actions/permissions/workflow"
+      ],
+      setGithubActionsPermissionsOrganization: [
+        "PUT /orgs/{org}/actions/permissions"
+      ],
+      setGithubActionsPermissionsRepository: [
+        "PUT /repos/{owner}/{repo}/actions/permissions"
+      ],
+      setSelectedReposForOrgSecret: [
+        "PUT /orgs/{org}/actions/secrets/{secret_name}/repositories"
+      ],
+      setSelectedReposForOrgVariable: [
+        "PUT /orgs/{org}/actions/variables/{name}/repositories"
+      ],
+      setSelectedRepositoriesEnabledGithubActionsOrganization: [
+        "PUT /orgs/{org}/actions/permissions/repositories"
+      ],
+      setWorkflowAccessToRepository: [
+        "PUT /repos/{owner}/{repo}/actions/permissions/access"
+      ],
+      updateEnvironmentVariable: [
+        "PATCH /repos/{owner}/{repo}/environments/{environment_name}/variables/{name}"
+      ],
+      updateHostedRunnerForOrg: [
+        "PATCH /orgs/{org}/actions/hosted-runners/{hosted_runner_id}"
+      ],
+      updateOrgVariable: ["PATCH /orgs/{org}/actions/variables/{name}"],
+      updateRepoVariable: [
+        "PATCH /repos/{owner}/{repo}/actions/variables/{name}"
+      ]
+    },
+    activity: {
+      checkRepoIsStarredByAuthenticatedUser: ["GET /user/starred/{owner}/{repo}"],
+      deleteRepoSubscription: ["DELETE /repos/{owner}/{repo}/subscription"],
+      deleteThreadSubscription: [
+        "DELETE /notifications/threads/{thread_id}/subscription"
+      ],
+      getFeeds: ["GET /feeds"],
+      getRepoSubscription: ["GET /repos/{owner}/{repo}/subscription"],
+      getThread: ["GET /notifications/threads/{thread_id}"],
+      getThreadSubscriptionForAuthenticatedUser: [
+        "GET /notifications/threads/{thread_id}/subscription"
+      ],
+      listEventsForAuthenticatedUser: ["GET /users/{username}/events"],
+      listNotificationsForAuthenticatedUser: ["GET /notifications"],
+      listOrgEventsForAuthenticatedUser: [
+        "GET /users/{username}/events/orgs/{org}"
+      ],
+      listPublicEvents: ["GET /events"],
+      listPublicEventsForRepoNetwork: ["GET /networks/{owner}/{repo}/events"],
+      listPublicEventsForUser: ["GET /users/{username}/events/public"],
+      listPublicOrgEvents: ["GET /orgs/{org}/events"],
+      listReceivedEventsForUser: ["GET /users/{username}/received_events"],
+      listReceivedPublicEventsForUser: [
+        "GET /users/{username}/received_events/public"
+      ],
+      listRepoEvents: ["GET /repos/{owner}/{repo}/events"],
+      listRepoNotificationsForAuthenticatedUser: [
+        "GET /repos/{owner}/{repo}/notifications"
+      ],
+      listReposStarredByAuthenticatedUser: ["GET /user/starred"],
+      listReposStarredByUser: ["GET /users/{username}/starred"],
+      listReposWatchedByUser: ["GET /users/{username}/subscriptions"],
+      listStargazersForRepo: ["GET /repos/{owner}/{repo}/stargazers"],
+      listWatchedReposForAuthenticatedUser: ["GET /user/subscriptions"],
+      listWatchersForRepo: ["GET /repos/{owner}/{repo}/subscribers"],
+      markNotificationsAsRead: ["PUT /notifications"],
+      markRepoNotificationsAsRead: ["PUT /repos/{owner}/{repo}/notifications"],
+      markThreadAsDone: ["DELETE /notifications/threads/{thread_id}"],
+      markThreadAsRead: ["PATCH /notifications/threads/{thread_id}"],
+      setRepoSubscription: ["PUT /repos/{owner}/{repo}/subscription"],
+      setThreadSubscription: [
+        "PUT /notifications/threads/{thread_id}/subscription"
+      ],
+      starRepoForAuthenticatedUser: ["PUT /user/starred/{owner}/{repo}"],
+      unstarRepoForAuthenticatedUser: ["DELETE /user/starred/{owner}/{repo}"]
+    },
+    apps: {
+      addRepoToInstallation: [
+        "PUT /user/installations/{installation_id}/repositories/{repository_id}",
+        {},
+        { renamed: ["apps", "addRepoToInstallationForAuthenticatedUser"] }
+      ],
+      addRepoToInstallationForAuthenticatedUser: [
+        "PUT /user/installations/{installation_id}/repositories/{repository_id}"
+      ],
+      checkToken: ["POST /applications/{client_id}/token"],
+      createFromManifest: ["POST /app-manifests/{code}/conversions"],
+      createInstallationAccessToken: [
+        "POST /app/installations/{installation_id}/access_tokens"
+      ],
+      deleteAuthorization: ["DELETE /applications/{client_id}/grant"],
+      deleteInstallation: ["DELETE /app/installations/{installation_id}"],
+      deleteToken: ["DELETE /applications/{client_id}/token"],
+      getAuthenticated: ["GET /app"],
+      getBySlug: ["GET /apps/{app_slug}"],
+      getInstallation: ["GET /app/installations/{installation_id}"],
+      getOrgInstallation: ["GET /orgs/{org}/installation"],
+      getRepoInstallation: ["GET /repos/{owner}/{repo}/installation"],
+      getSubscriptionPlanForAccount: [
+        "GET /marketplace_listing/accounts/{account_id}"
+      ],
+      getSubscriptionPlanForAccountStubbed: [
+        "GET /marketplace_listing/stubbed/accounts/{account_id}"
+      ],
+      getUserInstallation: ["GET /users/{username}/installation"],
+      getWebhookConfigForApp: ["GET /app/hook/config"],
+      getWebhookDelivery: ["GET /app/hook/deliveries/{delivery_id}"],
+      listAccountsForPlan: ["GET /marketplace_listing/plans/{plan_id}/accounts"],
+      listAccountsForPlanStubbed: [
+        "GET /marketplace_listing/stubbed/plans/{plan_id}/accounts"
+      ],
+      listInstallationReposForAuthenticatedUser: [
+        "GET /user/installations/{installation_id}/repositories"
+      ],
+      listInstallationRequestsForAuthenticatedApp: [
+        "GET /app/installation-requests"
+      ],
+      listInstallations: ["GET /app/installations"],
+      listInstallationsForAuthenticatedUser: ["GET /user/installations"],
+      listPlans: ["GET /marketplace_listing/plans"],
+      listPlansStubbed: ["GET /marketplace_listing/stubbed/plans"],
+      listReposAccessibleToInstallation: ["GET /installation/repositories"],
+      listSubscriptionsForAuthenticatedUser: ["GET /user/marketplace_purchases"],
+      listSubscriptionsForAuthenticatedUserStubbed: [
+        "GET /user/marketplace_purchases/stubbed"
+      ],
+      listWebhookDeliveries: ["GET /app/hook/deliveries"],
+      redeliverWebhookDelivery: [
+        "POST /app/hook/deliveries/{delivery_id}/attempts"
+      ],
+      removeRepoFromInstallation: [
+        "DELETE /user/installations/{installation_id}/repositories/{repository_id}",
+        {},
+        { renamed: ["apps", "removeRepoFromInstallationForAuthenticatedUser"] }
+      ],
+      removeRepoFromInstallationForAuthenticatedUser: [
+        "DELETE /user/installations/{installation_id}/repositories/{repository_id}"
+      ],
+      resetToken: ["PATCH /applications/{client_id}/token"],
+      revokeInstallationAccessToken: ["DELETE /installation/token"],
+      scopeToken: ["POST /applications/{client_id}/token/scoped"],
+      suspendInstallation: ["PUT /app/installations/{installation_id}/suspended"],
+      unsuspendInstallation: [
+        "DELETE /app/installations/{installation_id}/suspended"
+      ],
+      updateWebhookConfigForApp: ["PATCH /app/hook/config"]
+    },
+    billing: {
+      getGithubActionsBillingOrg: ["GET /orgs/{org}/settings/billing/actions"],
+      getGithubActionsBillingUser: [
+        "GET /users/{username}/settings/billing/actions"
+      ],
+      getGithubBillingPremiumRequestUsageReportOrg: [
+        "GET /organizations/{org}/settings/billing/premium_request/usage"
+      ],
+      getGithubBillingPremiumRequestUsageReportUser: [
+        "GET /users/{username}/settings/billing/premium_request/usage"
+      ],
+      getGithubBillingUsageReportOrg: [
+        "GET /organizations/{org}/settings/billing/usage"
+      ],
+      getGithubBillingUsageReportUser: [
+        "GET /users/{username}/settings/billing/usage"
+      ],
+      getGithubPackagesBillingOrg: ["GET /orgs/{org}/settings/billing/packages"],
+      getGithubPackagesBillingUser: [
+        "GET /users/{username}/settings/billing/packages"
+      ],
+      getSharedStorageBillingOrg: [
+        "GET /orgs/{org}/settings/billing/shared-storage"
+      ],
+      getSharedStorageBillingUser: [
+        "GET /users/{username}/settings/billing/shared-storage"
+      ]
+    },
+    campaigns: {
+      createCampaign: ["POST /orgs/{org}/campaigns"],
+      deleteCampaign: ["DELETE /orgs/{org}/campaigns/{campaign_number}"],
+      getCampaignSummary: ["GET /orgs/{org}/campaigns/{campaign_number}"],
+      listOrgCampaigns: ["GET /orgs/{org}/campaigns"],
+      updateCampaign: ["PATCH /orgs/{org}/campaigns/{campaign_number}"]
+    },
+    checks: {
+      create: ["POST /repos/{owner}/{repo}/check-runs"],
+      createSuite: ["POST /repos/{owner}/{repo}/check-suites"],
+      get: ["GET /repos/{owner}/{repo}/check-runs/{check_run_id}"],
+      getSuite: ["GET /repos/{owner}/{repo}/check-suites/{check_suite_id}"],
+      listAnnotations: [
+        "GET /repos/{owner}/{repo}/check-runs/{check_run_id}/annotations"
+      ],
+      listForRef: ["GET /repos/{owner}/{repo}/commits/{ref}/check-runs"],
+      listForSuite: [
+        "GET /repos/{owner}/{repo}/check-suites/{check_suite_id}/check-runs"
+      ],
+      listSuitesForRef: ["GET /repos/{owner}/{repo}/commits/{ref}/check-suites"],
+      rerequestRun: [
+        "POST /repos/{owner}/{repo}/check-runs/{check_run_id}/rerequest"
+      ],
+      rerequestSuite: [
+        "POST /repos/{owner}/{repo}/check-suites/{check_suite_id}/rerequest"
+      ],
+      setSuitesPreferences: [
+        "PATCH /repos/{owner}/{repo}/check-suites/preferences"
+      ],
+      update: ["PATCH /repos/{owner}/{repo}/check-runs/{check_run_id}"]
+    },
+    codeScanning: {
+      commitAutofix: [
+        "POST /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix/commits"
+      ],
+      createAutofix: [
+        "POST /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix"
+      ],
+      createVariantAnalysis: [
+        "POST /repos/{owner}/{repo}/code-scanning/codeql/variant-analyses"
+      ],
+      deleteAnalysis: [
+        "DELETE /repos/{owner}/{repo}/code-scanning/analyses/{analysis_id}{?confirm_delete}"
+      ],
+      deleteCodeqlDatabase: [
+        "DELETE /repos/{owner}/{repo}/code-scanning/codeql/databases/{language}"
+      ],
+      getAlert: [
+        "GET /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}",
+        {},
+        { renamedParameters: { alert_id: "alert_number" } }
+      ],
+      getAnalysis: [
+        "GET /repos/{owner}/{repo}/code-scanning/analyses/{analysis_id}"
+      ],
+      getAutofix: [
+        "GET /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/autofix"
+      ],
+      getCodeqlDatabase: [
+        "GET /repos/{owner}/{repo}/code-scanning/codeql/databases/{language}"
+      ],
+      getDefaultSetup: ["GET /repos/{owner}/{repo}/code-scanning/default-setup"],
+      getSarif: ["GET /repos/{owner}/{repo}/code-scanning/sarifs/{sarif_id}"],
+      getVariantAnalysis: [
+        "GET /repos/{owner}/{repo}/code-scanning/codeql/variant-analyses/{codeql_variant_analysis_id}"
+      ],
+      getVariantAnalysisRepoTask: [
+        "GET /repos/{owner}/{repo}/code-scanning/codeql/variant-analyses/{codeql_variant_analysis_id}/repos/{repo_owner}/{repo_name}"
+      ],
+      listAlertInstances: [
+        "GET /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/instances"
+      ],
+      listAlertsForOrg: ["GET /orgs/{org}/code-scanning/alerts"],
+      listAlertsForRepo: ["GET /repos/{owner}/{repo}/code-scanning/alerts"],
+      listAlertsInstances: [
+        "GET /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}/instances",
+        {},
+        { renamed: ["codeScanning", "listAlertInstances"] }
+      ],
+      listCodeqlDatabases: [
+        "GET /repos/{owner}/{repo}/code-scanning/codeql/databases"
+      ],
+      listRecentAnalyses: ["GET /repos/{owner}/{repo}/code-scanning/analyses"],
+      updateAlert: [
+        "PATCH /repos/{owner}/{repo}/code-scanning/alerts/{alert_number}"
+      ],
+      updateDefaultSetup: [
+        "PATCH /repos/{owner}/{repo}/code-scanning/default-setup"
+      ],
+      uploadSarif: ["POST /repos/{owner}/{repo}/code-scanning/sarifs"]
+    },
+    codeSecurity: {
+      attachConfiguration: [
+        "POST /orgs/{org}/code-security/configurations/{configuration_id}/attach"
+      ],
+      attachEnterpriseConfiguration: [
+        "POST /enterprises/{enterprise}/code-security/configurations/{configuration_id}/attach"
+      ],
+      createConfiguration: ["POST /orgs/{org}/code-security/configurations"],
+      createConfigurationForEnterprise: [
+        "POST /enterprises/{enterprise}/code-security/configurations"
+      ],
+      deleteConfiguration: [
+        "DELETE /orgs/{org}/code-security/configurations/{configuration_id}"
+      ],
+      deleteConfigurationForEnterprise: [
+        "DELETE /enterprises/{enterprise}/code-security/configurations/{configuration_id}"
+      ],
+      detachConfiguration: [
+        "DELETE /orgs/{org}/code-security/configurations/detach"
+      ],
+      getConfiguration: [
+        "GET /orgs/{org}/code-security/configurations/{configuration_id}"
+      ],
+      getConfigurationForRepository: [
+        "GET /repos/{owner}/{repo}/code-security-configuration"
+      ],
+      getConfigurationsForEnterprise: [
+        "GET /enterprises/{enterprise}/code-security/configurations"
+      ],
+      getConfigurationsForOrg: ["GET /orgs/{org}/code-security/configurations"],
+      getDefaultConfigurations: [
+        "GET /orgs/{org}/code-security/configurations/defaults"
+      ],
+      getDefaultConfigurationsForEnterprise: [
+        "GET /enterprises/{enterprise}/code-security/configurations/defaults"
+      ],
+      getRepositoriesForConfiguration: [
+        "GET /orgs/{org}/code-security/configurations/{configuration_id}/repositories"
+      ],
+      getRepositoriesForEnterpriseConfiguration: [
+        "GET /enterprises/{enterprise}/code-security/configurations/{configuration_id}/repositories"
+      ],
+      getSingleConfigurationForEnterprise: [
+        "GET /enterprises/{enterprise}/code-security/configurations/{configuration_id}"
+      ],
+      setConfigurationAsDefault: [
+        "PUT /orgs/{org}/code-security/configurations/{configuration_id}/defaults"
+      ],
+      setConfigurationAsDefaultForEnterprise: [
+        "PUT /enterprises/{enterprise}/code-security/configurations/{configuration_id}/defaults"
+      ],
+      updateConfiguration: [
+        "PATCH /orgs/{org}/code-security/configurations/{configuration_id}"
+      ],
+      updateEnterpriseConfiguration: [
+        "PATCH /enterprises/{enterprise}/code-security/configurations/{configuration_id}"
+      ]
+    },
+    codesOfConduct: {
+      getAllCodesOfConduct: ["GET /codes_of_conduct"],
+      getConductCode: ["GET /codes_of_conduct/{key}"]
+    },
+    codespaces: {
+      addRepositoryForSecretForAuthenticatedUser: [
+        "PUT /user/codespaces/secrets/{secret_name}/repositories/{repository_id}"
+      ],
+      addSelectedRepoToOrgSecret: [
+        "PUT /orgs/{org}/codespaces/secrets/{secret_name}/repositories/{repository_id}"
+      ],
+      checkPermissionsForDevcontainer: [
+        "GET /repos/{owner}/{repo}/codespaces/permissions_check"
+      ],
+      codespaceMachinesForAuthenticatedUser: [
+        "GET /user/codespaces/{codespace_name}/machines"
+      ],
+      createForAuthenticatedUser: ["POST /user/codespaces"],
+      createOrUpdateOrgSecret: [
+        "PUT /orgs/{org}/codespaces/secrets/{secret_name}"
+      ],
+      createOrUpdateRepoSecret: [
+        "PUT /repos/{owner}/{repo}/codespaces/secrets/{secret_name}"
+      ],
+      createOrUpdateSecretForAuthenticatedUser: [
+        "PUT /user/codespaces/secrets/{secret_name}"
+      ],
+      createWithPrForAuthenticatedUser: [
+        "POST /repos/{owner}/{repo}/pulls/{pull_number}/codespaces"
+      ],
+      createWithRepoForAuthenticatedUser: [
+        "POST /repos/{owner}/{repo}/codespaces"
+      ],
+      deleteForAuthenticatedUser: ["DELETE /user/codespaces/{codespace_name}"],
+      deleteFromOrganization: [
+        "DELETE /orgs/{org}/members/{username}/codespaces/{codespace_name}"
+      ],
+      deleteOrgSecret: ["DELETE /orgs/{org}/codespaces/secrets/{secret_name}"],
+      deleteRepoSecret: [
+        "DELETE /repos/{owner}/{repo}/codespaces/secrets/{secret_name}"
+      ],
+      deleteSecretForAuthenticatedUser: [
+        "DELETE /user/codespaces/secrets/{secret_name}"
+      ],
+      exportForAuthenticatedUser: [
+        "POST /user/codespaces/{codespace_name}/exports"
+      ],
+      getCodespacesForUserInOrg: [
+        "GET /orgs/{org}/members/{username}/codespaces"
+      ],
+      getExportDetailsForAuthenticatedUser: [
+        "GET /user/codespaces/{codespace_name}/exports/{export_id}"
+      ],
+      getForAuthenticatedUser: ["GET /user/codespaces/{codespace_name}"],
+      getOrgPublicKey: ["GET /orgs/{org}/codespaces/secrets/public-key"],
+      getOrgSecret: ["GET /orgs/{org}/codespaces/secrets/{secret_name}"],
+      getPublicKeyForAuthenticatedUser: [
+        "GET /user/codespaces/secrets/public-key"
+      ],
+      getRepoPublicKey: [
+        "GET /repos/{owner}/{repo}/codespaces/secrets/public-key"
+      ],
+      getRepoSecret: [
+        "GET /repos/{owner}/{repo}/codespaces/secrets/{secret_name}"
+      ],
+      getSecretForAuthenticatedUser: [
+        "GET /user/codespaces/secrets/{secret_name}"
+      ],
+      listDevcontainersInRepositoryForAuthenticatedUser: [
+        "GET /repos/{owner}/{repo}/codespaces/devcontainers"
+      ],
+      listForAuthenticatedUser: ["GET /user/codespaces"],
+      listInOrganization: [
+        "GET /orgs/{org}/codespaces",
+        {},
+        { renamedParameters: { org_id: "org" } }
+      ],
+      listInRepositoryForAuthenticatedUser: [
+        "GET /repos/{owner}/{repo}/codespaces"
+      ],
+      listOrgSecrets: ["GET /orgs/{org}/codespaces/secrets"],
+      listRepoSecrets: ["GET /repos/{owner}/{repo}/codespaces/secrets"],
+      listRepositoriesForSecretForAuthenticatedUser: [
+        "GET /user/codespaces/secrets/{secret_name}/repositories"
+      ],
+      listSecretsForAuthenticatedUser: ["GET /user/codespaces/secrets"],
+      listSelectedReposForOrgSecret: [
+        "GET /orgs/{org}/codespaces/secrets/{secret_name}/repositories"
+      ],
+      preFlightWithRepoForAuthenticatedUser: [
+        "GET /repos/{owner}/{repo}/codespaces/new"
+      ],
+      publishForAuthenticatedUser: [
+        "POST /user/codespaces/{codespace_name}/publish"
+      ],
+      removeRepositoryForSecretForAuthenticatedUser: [
+        "DELETE /user/codespaces/secrets/{secret_name}/repositories/{repository_id}"
+      ],
+      removeSelectedRepoFromOrgSecret: [
+        "DELETE /orgs/{org}/codespaces/secrets/{secret_name}/repositories/{repository_id}"
+      ],
+      repoMachinesForAuthenticatedUser: [
+        "GET /repos/{owner}/{repo}/codespaces/machines"
+      ],
+      setRepositoriesForSecretForAuthenticatedUser: [
+        "PUT /user/codespaces/secrets/{secret_name}/repositories"
+      ],
+      setSelectedReposForOrgSecret: [
+        "PUT /orgs/{org}/codespaces/secrets/{secret_name}/repositories"
+      ],
+      startForAuthenticatedUser: ["POST /user/codespaces/{codespace_name}/start"],
+      stopForAuthenticatedUser: ["POST /user/codespaces/{codespace_name}/stop"],
+      stopInOrganization: [
+        "POST /orgs/{org}/members/{username}/codespaces/{codespace_name}/stop"
+      ],
+      updateForAuthenticatedUser: ["PATCH /user/codespaces/{codespace_name}"]
+    },
+    copilot: {
+      addCopilotSeatsForTeams: [
+        "POST /orgs/{org}/copilot/billing/selected_teams"
+      ],
+      addCopilotSeatsForUsers: [
+        "POST /orgs/{org}/copilot/billing/selected_users"
+      ],
+      cancelCopilotSeatAssignmentForTeams: [
+        "DELETE /orgs/{org}/copilot/billing/selected_teams"
+      ],
+      cancelCopilotSeatAssignmentForUsers: [
+        "DELETE /orgs/{org}/copilot/billing/selected_users"
+      ],
+      copilotMetricsForOrganization: ["GET /orgs/{org}/copilot/metrics"],
+      copilotMetricsForTeam: ["GET /orgs/{org}/team/{team_slug}/copilot/metrics"],
+      getCopilotOrganizationDetails: ["GET /orgs/{org}/copilot/billing"],
+      getCopilotSeatDetailsForUser: [
+        "GET /orgs/{org}/members/{username}/copilot"
+      ],
+      listCopilotSeats: ["GET /orgs/{org}/copilot/billing/seats"]
+    },
+    credentials: { revoke: ["POST /credentials/revoke"] },
+    dependabot: {
+      addSelectedRepoToOrgSecret: [
+        "PUT /orgs/{org}/dependabot/secrets/{secret_name}/repositories/{repository_id}"
+      ],
+      createOrUpdateOrgSecret: [
+        "PUT /orgs/{org}/dependabot/secrets/{secret_name}"
+      ],
+      createOrUpdateRepoSecret: [
+        "PUT /repos/{owner}/{repo}/dependabot/secrets/{secret_name}"
+      ],
+      deleteOrgSecret: ["DELETE /orgs/{org}/dependabot/secrets/{secret_name}"],
+      deleteRepoSecret: [
+        "DELETE /repos/{owner}/{repo}/dependabot/secrets/{secret_name}"
+      ],
+      getAlert: ["GET /repos/{owner}/{repo}/dependabot/alerts/{alert_number}"],
+      getOrgPublicKey: ["GET /orgs/{org}/dependabot/secrets/public-key"],
+      getOrgSecret: ["GET /orgs/{org}/dependabot/secrets/{secret_name}"],
+      getRepoPublicKey: [
+        "GET /repos/{owner}/{repo}/dependabot/secrets/public-key"
+      ],
+      getRepoSecret: [
+        "GET /repos/{owner}/{repo}/dependabot/secrets/{secret_name}"
+      ],
+      listAlertsForEnterprise: [
+        "GET /enterprises/{enterprise}/dependabot/alerts"
+      ],
+      listAlertsForOrg: ["GET /orgs/{org}/dependabot/alerts"],
+      listAlertsForRepo: ["GET /repos/{owner}/{repo}/dependabot/alerts"],
+      listOrgSecrets: ["GET /orgs/{org}/dependabot/secrets"],
+      listRepoSecrets: ["GET /repos/{owner}/{repo}/dependabot/secrets"],
+      listSelectedReposForOrgSecret: [
+        "GET /orgs/{org}/dependabot/secrets/{secret_name}/repositories"
+      ],
+      removeSelectedRepoFromOrgSecret: [
+        "DELETE /orgs/{org}/dependabot/secrets/{secret_name}/repositories/{repository_id}"
+      ],
+      repositoryAccessForOrg: [
+        "GET /organizations/{org}/dependabot/repository-access"
+      ],
+      setRepositoryAccessDefaultLevel: [
+        "PUT /organizations/{org}/dependabot/repository-access/default-level"
+      ],
+      setSelectedReposForOrgSecret: [
+        "PUT /orgs/{org}/dependabot/secrets/{secret_name}/repositories"
+      ],
+      updateAlert: [
+        "PATCH /repos/{owner}/{repo}/dependabot/alerts/{alert_number}"
+      ],
+      updateRepositoryAccessForOrg: [
+        "PATCH /organizations/{org}/dependabot/repository-access"
+      ]
+    },
+    dependencyGraph: {
+      createRepositorySnapshot: [
+        "POST /repos/{owner}/{repo}/dependency-graph/snapshots"
+      ],
+      diffRange: [
+        "GET /repos/{owner}/{repo}/dependency-graph/compare/{basehead}"
+      ],
+      exportSbom: ["GET /repos/{owner}/{repo}/dependency-graph/sbom"]
+    },
+    emojis: { get: ["GET /emojis"] },
+    enterpriseTeamMemberships: {
+      add: [
+        "PUT /enterprises/{enterprise}/teams/{enterprise-team}/memberships/{username}"
+      ],
+      bulkAdd: [
+        "POST /enterprises/{enterprise}/teams/{enterprise-team}/memberships/add"
+      ],
+      bulkRemove: [
+        "POST /enterprises/{enterprise}/teams/{enterprise-team}/memberships/remove"
+      ],
+      get: [
+        "GET /enterprises/{enterprise}/teams/{enterprise-team}/memberships/{username}"
+      ],
+      list: ["GET /enterprises/{enterprise}/teams/{enterprise-team}/memberships"],
+      remove: [
+        "DELETE /enterprises/{enterprise}/teams/{enterprise-team}/memberships/{username}"
+      ]
+    },
+    enterpriseTeamOrganizations: {
+      add: [
+        "PUT /enterprises/{enterprise}/teams/{enterprise-team}/organizations/{org}"
+      ],
+      bulkAdd: [
+        "POST /enterprises/{enterprise}/teams/{enterprise-team}/organizations/add"
+      ],
+      bulkRemove: [
+        "POST /enterprises/{enterprise}/teams/{enterprise-team}/organizations/remove"
+      ],
+      delete: [
+        "DELETE /enterprises/{enterprise}/teams/{enterprise-team}/organizations/{org}"
+      ],
+      getAssignment: [
+        "GET /enterprises/{enterprise}/teams/{enterprise-team}/organizations/{org}"
+      ],
+      getAssignments: [
+        "GET /enterprises/{enterprise}/teams/{enterprise-team}/organizations"
+      ]
+    },
+    enterpriseTeams: {
+      create: ["POST /enterprises/{enterprise}/teams"],
+      delete: ["DELETE /enterprises/{enterprise}/teams/{team_slug}"],
+      get: ["GET /enterprises/{enterprise}/teams/{team_slug}"],
+      list: ["GET /enterprises/{enterprise}/teams"],
+      update: ["PATCH /enterprises/{enterprise}/teams/{team_slug}"]
+    },
+    gists: {
+      checkIsStarred: ["GET /gists/{gist_id}/star"],
+      create: ["POST /gists"],
+      createComment: ["POST /gists/{gist_id}/comments"],
+      delete: ["DELETE /gists/{gist_id}"],
+      deleteComment: ["DELETE /gists/{gist_id}/comments/{comment_id}"],
+      fork: ["POST /gists/{gist_id}/forks"],
+      get: ["GET /gists/{gist_id}"],
+      getComment: ["GET /gists/{gist_id}/comments/{comment_id}"],
+      getRevision: ["GET /gists/{gist_id}/{sha}"],
+      list: ["GET /gists"],
+      listComments: ["GET /gists/{gist_id}/comments"],
+      listCommits: ["GET /gists/{gist_id}/commits"],
+      listForUser: ["GET /users/{username}/gists"],
+      listForks: ["GET /gists/{gist_id}/forks"],
+      listPublic: ["GET /gists/public"],
+      listStarred: ["GET /gists/starred"],
+      star: ["PUT /gists/{gist_id}/star"],
+      unstar: ["DELETE /gists/{gist_id}/star"],
+      update: ["PATCH /gists/{gist_id}"],
+      updateComment: ["PATCH /gists/{gist_id}/comments/{comment_id}"]
+    },
+    git: {
+      createBlob: ["POST /repos/{owner}/{repo}/git/blobs"],
+      createCommit: ["POST /repos/{owner}/{repo}/git/commits"],
+      createRef: ["POST /repos/{owner}/{repo}/git/refs"],
+      createTag: ["POST /repos/{owner}/{repo}/git/tags"],
+      createTree: ["POST /repos/{owner}/{repo}/git/trees"],
+      deleteRef: ["DELETE /repos/{owner}/{repo}/git/refs/{ref}"],
+      getBlob: ["GET /repos/{owner}/{repo}/git/blobs/{file_sha}"],
+      getCommit: ["GET /repos/{owner}/{repo}/git/commits/{commit_sha}"],
+      getRef: ["GET /repos/{owner}/{repo}/git/ref/{ref}"],
+      getTag: ["GET /repos/{owner}/{repo}/git/tags/{tag_sha}"],
+      getTree: ["GET /repos/{owner}/{repo}/git/trees/{tree_sha}"],
+      listMatchingRefs: ["GET /repos/{owner}/{repo}/git/matching-refs/{ref}"],
+      updateRef: ["PATCH /repos/{owner}/{repo}/git/refs/{ref}"]
+    },
+    gitignore: {
+      getAllTemplates: ["GET /gitignore/templates"],
+      getTemplate: ["GET /gitignore/templates/{name}"]
+    },
+    hostedCompute: {
+      createNetworkConfigurationForOrg: [
+        "POST /orgs/{org}/settings/network-configurations"
+      ],
+      deleteNetworkConfigurationFromOrg: [
+        "DELETE /orgs/{org}/settings/network-configurations/{network_configuration_id}"
+      ],
+      getNetworkConfigurationForOrg: [
+        "GET /orgs/{org}/settings/network-configurations/{network_configuration_id}"
+      ],
+      getNetworkSettingsForOrg: [
+        "GET /orgs/{org}/settings/network-settings/{network_settings_id}"
+      ],
+      listNetworkConfigurationsForOrg: [
+        "GET /orgs/{org}/settings/network-configurations"
+      ],
+      updateNetworkConfigurationForOrg: [
+        "PATCH /orgs/{org}/settings/network-configurations/{network_configuration_id}"
+      ]
+    },
+    interactions: {
+      getRestrictionsForAuthenticatedUser: ["GET /user/interaction-limits"],
+      getRestrictionsForOrg: ["GET /orgs/{org}/interaction-limits"],
+      getRestrictionsForRepo: ["GET /repos/{owner}/{repo}/interaction-limits"],
+      getRestrictionsForYourPublicRepos: [
+        "GET /user/interaction-limits",
+        {},
+        { renamed: ["interactions", "getRestrictionsForAuthenticatedUser"] }
+      ],
+      removeRestrictionsForAuthenticatedUser: ["DELETE /user/interaction-limits"],
+      removeRestrictionsForOrg: ["DELETE /orgs/{org}/interaction-limits"],
+      removeRestrictionsForRepo: [
+        "DELETE /repos/{owner}/{repo}/interaction-limits"
+      ],
+      removeRestrictionsForYourPublicRepos: [
+        "DELETE /user/interaction-limits",
+        {},
+        { renamed: ["interactions", "removeRestrictionsForAuthenticatedUser"] }
+      ],
+      setRestrictionsForAuthenticatedUser: ["PUT /user/interaction-limits"],
+      setRestrictionsForOrg: ["PUT /orgs/{org}/interaction-limits"],
+      setRestrictionsForRepo: ["PUT /repos/{owner}/{repo}/interaction-limits"],
+      setRestrictionsForYourPublicRepos: [
+        "PUT /user/interaction-limits",
+        {},
+        { renamed: ["interactions", "setRestrictionsForAuthenticatedUser"] }
+      ]
+    },
+    issues: {
+      addAssignees: [
+        "POST /repos/{owner}/{repo}/issues/{issue_number}/assignees"
+      ],
+      addBlockedByDependency: [
+        "POST /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by"
+      ],
+      addLabels: ["POST /repos/{owner}/{repo}/issues/{issue_number}/labels"],
+      addSubIssue: [
+        "POST /repos/{owner}/{repo}/issues/{issue_number}/sub_issues"
+      ],
+      checkUserCanBeAssigned: ["GET /repos/{owner}/{repo}/assignees/{assignee}"],
+      checkUserCanBeAssignedToIssue: [
+        "GET /repos/{owner}/{repo}/issues/{issue_number}/assignees/{assignee}"
+      ],
+      create: ["POST /repos/{owner}/{repo}/issues"],
+      createComment: [
+        "POST /repos/{owner}/{repo}/issues/{issue_number}/comments"
+      ],
+      createLabel: ["POST /repos/{owner}/{repo}/labels"],
+      createMilestone: ["POST /repos/{owner}/{repo}/milestones"],
+      deleteComment: [
+        "DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}"
+      ],
+      deleteLabel: ["DELETE /repos/{owner}/{repo}/labels/{name}"],
+      deleteMilestone: [
+        "DELETE /repos/{owner}/{repo}/milestones/{milestone_number}"
+      ],
+      get: ["GET /repos/{owner}/{repo}/issues/{issue_number}"],
+      getComment: ["GET /repos/{owner}/{repo}/issues/comments/{comment_id}"],
+      getEvent: ["GET /repos/{owner}/{repo}/issues/events/{event_id}"],
+      getLabel: ["GET /repos/{owner}/{repo}/labels/{name}"],
+      getMilestone: ["GET /repos/{owner}/{repo}/milestones/{milestone_number}"],
+      getParent: ["GET /repos/{owner}/{repo}/issues/{issue_number}/parent"],
+      list: ["GET /issues"],
+      listAssignees: ["GET /repos/{owner}/{repo}/assignees"],
+      listComments: ["GET /repos/{owner}/{repo}/issues/{issue_number}/comments"],
+      listCommentsForRepo: ["GET /repos/{owner}/{repo}/issues/comments"],
+      listDependenciesBlockedBy: [
+        "GET /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by"
+      ],
+      listDependenciesBlocking: [
+        "GET /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocking"
+      ],
+      listEvents: ["GET /repos/{owner}/{repo}/issues/{issue_number}/events"],
+      listEventsForRepo: ["GET /repos/{owner}/{repo}/issues/events"],
+      listEventsForTimeline: [
+        "GET /repos/{owner}/{repo}/issues/{issue_number}/timeline"
+      ],
+      listForAuthenticatedUser: ["GET /user/issues"],
+      listForOrg: ["GET /orgs/{org}/issues"],
+      listForRepo: ["GET /repos/{owner}/{repo}/issues"],
+      listLabelsForMilestone: [
+        "GET /repos/{owner}/{repo}/milestones/{milestone_number}/labels"
+      ],
+      listLabelsForRepo: ["GET /repos/{owner}/{repo}/labels"],
+      listLabelsOnIssue: [
+        "GET /repos/{owner}/{repo}/issues/{issue_number}/labels"
+      ],
+      listMilestones: ["GET /repos/{owner}/{repo}/milestones"],
+      listSubIssues: [
+        "GET /repos/{owner}/{repo}/issues/{issue_number}/sub_issues"
+      ],
+      lock: ["PUT /repos/{owner}/{repo}/issues/{issue_number}/lock"],
+      removeAllLabels: [
+        "DELETE /repos/{owner}/{repo}/issues/{issue_number}/labels"
+      ],
+      removeAssignees: [
+        "DELETE /repos/{owner}/{repo}/issues/{issue_number}/assignees"
+      ],
+      removeDependencyBlockedBy: [
+        "DELETE /repos/{owner}/{repo}/issues/{issue_number}/dependencies/blocked_by/{issue_id}"
+      ],
+      removeLabel: [
+        "DELETE /repos/{owner}/{repo}/issues/{issue_number}/labels/{name}"
+      ],
+      removeSubIssue: [
+        "DELETE /repos/{owner}/{repo}/issues/{issue_number}/sub_issue"
+      ],
+      reprioritizeSubIssue: [
+        "PATCH /repos/{owner}/{repo}/issues/{issue_number}/sub_issues/priority"
+      ],
+      setLabels: ["PUT /repos/{owner}/{repo}/issues/{issue_number}/labels"],
+      unlock: ["DELETE /repos/{owner}/{repo}/issues/{issue_number}/lock"],
+      update: ["PATCH /repos/{owner}/{repo}/issues/{issue_number}"],
+      updateComment: ["PATCH /repos/{owner}/{repo}/issues/comments/{comment_id}"],
+      updateLabel: ["PATCH /repos/{owner}/{repo}/labels/{name}"],
+      updateMilestone: [
+        "PATCH /repos/{owner}/{repo}/milestones/{milestone_number}"
+      ]
+    },
+    licenses: {
+      get: ["GET /licenses/{license}"],
+      getAllCommonlyUsed: ["GET /licenses"],
+      getForRepo: ["GET /repos/{owner}/{repo}/license"]
+    },
+    markdown: {
+      render: ["POST /markdown"],
+      renderRaw: [
+        "POST /markdown/raw",
+        { headers: { "content-type": "text/plain; charset=utf-8" } }
+      ]
+    },
+    meta: {
+      get: ["GET /meta"],
+      getAllVersions: ["GET /versions"],
+      getOctocat: ["GET /octocat"],
+      getZen: ["GET /zen"],
+      root: ["GET /"]
+    },
+    migrations: {
+      deleteArchiveForAuthenticatedUser: [
+        "DELETE /user/migrations/{migration_id}/archive"
+      ],
+      deleteArchiveForOrg: [
+        "DELETE /orgs/{org}/migrations/{migration_id}/archive"
+      ],
+      downloadArchiveForOrg: [
+        "GET /orgs/{org}/migrations/{migration_id}/archive"
+      ],
+      getArchiveForAuthenticatedUser: [
+        "GET /user/migrations/{migration_id}/archive"
+      ],
+      getStatusForAuthenticatedUser: ["GET /user/migrations/{migration_id}"],
+      getStatusForOrg: ["GET /orgs/{org}/migrations/{migration_id}"],
+      listForAuthenticatedUser: ["GET /user/migrations"],
+      listForOrg: ["GET /orgs/{org}/migrations"],
+      listReposForAuthenticatedUser: [
+        "GET /user/migrations/{migration_id}/repositories"
+      ],
+      listReposForOrg: ["GET /orgs/{org}/migrations/{migration_id}/repositories"],
+      listReposForUser: [
+        "GET /user/migrations/{migration_id}/repositories",
+        {},
+        { renamed: ["migrations", "listReposForAuthenticatedUser"] }
+      ],
+      startForAuthenticatedUser: ["POST /user/migrations"],
+      startForOrg: ["POST /orgs/{org}/migrations"],
+      unlockRepoForAuthenticatedUser: [
+        "DELETE /user/migrations/{migration_id}/repos/{repo_name}/lock"
+      ],
+      unlockRepoForOrg: [
+        "DELETE /orgs/{org}/migrations/{migration_id}/repos/{repo_name}/lock"
+      ]
+    },
+    oidc: {
+      getOidcCustomSubTemplateForOrg: [
+        "GET /orgs/{org}/actions/oidc/customization/sub"
+      ],
+      updateOidcCustomSubTemplateForOrg: [
+        "PUT /orgs/{org}/actions/oidc/customization/sub"
+      ]
+    },
+    orgs: {
+      addSecurityManagerTeam: [
+        "PUT /orgs/{org}/security-managers/teams/{team_slug}",
+        {},
+        {
+          deprecated: "octokit.rest.orgs.addSecurityManagerTeam() is deprecated, see https://docs.github.com/rest/orgs/security-managers#add-a-security-manager-team"
+        }
+      ],
+      assignTeamToOrgRole: [
+        "PUT /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}"
+      ],
+      assignUserToOrgRole: [
+        "PUT /orgs/{org}/organization-roles/users/{username}/{role_id}"
+      ],
+      blockUser: ["PUT /orgs/{org}/blocks/{username}"],
+      cancelInvitation: ["DELETE /orgs/{org}/invitations/{invitation_id}"],
+      checkBlockedUser: ["GET /orgs/{org}/blocks/{username}"],
+      checkMembershipForUser: ["GET /orgs/{org}/members/{username}"],
+      checkPublicMembershipForUser: ["GET /orgs/{org}/public_members/{username}"],
+      convertMemberToOutsideCollaborator: [
+        "PUT /orgs/{org}/outside_collaborators/{username}"
+      ],
+      createArtifactStorageRecord: [
+        "POST /orgs/{org}/artifacts/metadata/storage-record"
+      ],
+      createInvitation: ["POST /orgs/{org}/invitations"],
+      createIssueType: ["POST /orgs/{org}/issue-types"],
+      createWebhook: ["POST /orgs/{org}/hooks"],
+      customPropertiesForOrgsCreateOrUpdateOrganizationValues: [
+        "PATCH /organizations/{org}/org-properties/values"
+      ],
+      customPropertiesForOrgsGetOrganizationValues: [
+        "GET /organizations/{org}/org-properties/values"
+      ],
+      customPropertiesForReposCreateOrUpdateOrganizationDefinition: [
+        "PUT /orgs/{org}/properties/schema/{custom_property_name}"
+      ],
+      customPropertiesForReposCreateOrUpdateOrganizationDefinitions: [
+        "PATCH /orgs/{org}/properties/schema"
+      ],
+      customPropertiesForReposCreateOrUpdateOrganizationValues: [
+        "PATCH /orgs/{org}/properties/values"
+      ],
+      customPropertiesForReposDeleteOrganizationDefinition: [
+        "DELETE /orgs/{org}/properties/schema/{custom_property_name}"
+      ],
+      customPropertiesForReposGetOrganizationDefinition: [
+        "GET /orgs/{org}/properties/schema/{custom_property_name}"
+      ],
+      customPropertiesForReposGetOrganizationDefinitions: [
+        "GET /orgs/{org}/properties/schema"
+      ],
+      customPropertiesForReposGetOrganizationValues: [
+        "GET /orgs/{org}/properties/values"
+      ],
+      delete: ["DELETE /orgs/{org}"],
+      deleteAttestationsBulk: ["POST /orgs/{org}/attestations/delete-request"],
+      deleteAttestationsById: [
+        "DELETE /orgs/{org}/attestations/{attestation_id}"
+      ],
+      deleteAttestationsBySubjectDigest: [
+        "DELETE /orgs/{org}/attestations/digest/{subject_digest}"
+      ],
+      deleteIssueType: ["DELETE /orgs/{org}/issue-types/{issue_type_id}"],
+      deleteWebhook: ["DELETE /orgs/{org}/hooks/{hook_id}"],
+      disableSelectedRepositoryImmutableReleasesOrganization: [
+        "DELETE /orgs/{org}/settings/immutable-releases/repositories/{repository_id}"
+      ],
+      enableSelectedRepositoryImmutableReleasesOrganization: [
+        "PUT /orgs/{org}/settings/immutable-releases/repositories/{repository_id}"
+      ],
+      get: ["GET /orgs/{org}"],
+      getImmutableReleasesSettings: [
+        "GET /orgs/{org}/settings/immutable-releases"
+      ],
+      getImmutableReleasesSettingsRepositories: [
+        "GET /orgs/{org}/settings/immutable-releases/repositories"
+      ],
+      getMembershipForAuthenticatedUser: ["GET /user/memberships/orgs/{org}"],
+      getMembershipForUser: ["GET /orgs/{org}/memberships/{username}"],
+      getOrgRole: ["GET /orgs/{org}/organization-roles/{role_id}"],
+      getOrgRulesetHistory: ["GET /orgs/{org}/rulesets/{ruleset_id}/history"],
+      getOrgRulesetVersion: [
+        "GET /orgs/{org}/rulesets/{ruleset_id}/history/{version_id}"
+      ],
+      getWebhook: ["GET /orgs/{org}/hooks/{hook_id}"],
+      getWebhookConfigForOrg: ["GET /orgs/{org}/hooks/{hook_id}/config"],
+      getWebhookDelivery: [
+        "GET /orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}"
+      ],
+      list: ["GET /organizations"],
+      listAppInstallations: ["GET /orgs/{org}/installations"],
+      listArtifactStorageRecords: [
+        "GET /orgs/{org}/artifacts/{subject_digest}/metadata/storage-records"
+      ],
+      listAttestationRepositories: ["GET /orgs/{org}/attestations/repositories"],
+      listAttestations: ["GET /orgs/{org}/attestations/{subject_digest}"],
+      listAttestationsBulk: [
+        "POST /orgs/{org}/attestations/bulk-list{?per_page,before,after}"
+      ],
+      listBlockedUsers: ["GET /orgs/{org}/blocks"],
+      listFailedInvitations: ["GET /orgs/{org}/failed_invitations"],
+      listForAuthenticatedUser: ["GET /user/orgs"],
+      listForUser: ["GET /users/{username}/orgs"],
+      listInvitationTeams: ["GET /orgs/{org}/invitations/{invitation_id}/teams"],
+      listIssueTypes: ["GET /orgs/{org}/issue-types"],
+      listMembers: ["GET /orgs/{org}/members"],
+      listMembershipsForAuthenticatedUser: ["GET /user/memberships/orgs"],
+      listOrgRoleTeams: ["GET /orgs/{org}/organization-roles/{role_id}/teams"],
+      listOrgRoleUsers: ["GET /orgs/{org}/organization-roles/{role_id}/users"],
+      listOrgRoles: ["GET /orgs/{org}/organization-roles"],
+      listOrganizationFineGrainedPermissions: [
+        "GET /orgs/{org}/organization-fine-grained-permissions"
+      ],
+      listOutsideCollaborators: ["GET /orgs/{org}/outside_collaborators"],
+      listPatGrantRepositories: [
+        "GET /orgs/{org}/personal-access-tokens/{pat_id}/repositories"
+      ],
+      listPatGrantRequestRepositories: [
+        "GET /orgs/{org}/personal-access-token-requests/{pat_request_id}/repositories"
+      ],
+      listPatGrantRequests: ["GET /orgs/{org}/personal-access-token-requests"],
+      listPatGrants: ["GET /orgs/{org}/personal-access-tokens"],
+      listPendingInvitations: ["GET /orgs/{org}/invitations"],
+      listPublicMembers: ["GET /orgs/{org}/public_members"],
+      listSecurityManagerTeams: [
+        "GET /orgs/{org}/security-managers",
+        {},
+        {
+          deprecated: "octokit.rest.orgs.listSecurityManagerTeams() is deprecated, see https://docs.github.com/rest/orgs/security-managers#list-security-manager-teams"
+        }
+      ],
+      listWebhookDeliveries: ["GET /orgs/{org}/hooks/{hook_id}/deliveries"],
+      listWebhooks: ["GET /orgs/{org}/hooks"],
+      pingWebhook: ["POST /orgs/{org}/hooks/{hook_id}/pings"],
+      redeliverWebhookDelivery: [
+        "POST /orgs/{org}/hooks/{hook_id}/deliveries/{delivery_id}/attempts"
+      ],
+      removeMember: ["DELETE /orgs/{org}/members/{username}"],
+      removeMembershipForUser: ["DELETE /orgs/{org}/memberships/{username}"],
+      removeOutsideCollaborator: [
+        "DELETE /orgs/{org}/outside_collaborators/{username}"
+      ],
+      removePublicMembershipForAuthenticatedUser: [
+        "DELETE /orgs/{org}/public_members/{username}"
+      ],
+      removeSecurityManagerTeam: [
+        "DELETE /orgs/{org}/security-managers/teams/{team_slug}",
+        {},
+        {
+          deprecated: "octokit.rest.orgs.removeSecurityManagerTeam() is deprecated, see https://docs.github.com/rest/orgs/security-managers#remove-a-security-manager-team"
+        }
+      ],
+      reviewPatGrantRequest: [
+        "POST /orgs/{org}/personal-access-token-requests/{pat_request_id}"
+      ],
+      reviewPatGrantRequestsInBulk: [
+        "POST /orgs/{org}/personal-access-token-requests"
+      ],
+      revokeAllOrgRolesTeam: [
+        "DELETE /orgs/{org}/organization-roles/teams/{team_slug}"
+      ],
+      revokeAllOrgRolesUser: [
+        "DELETE /orgs/{org}/organization-roles/users/{username}"
+      ],
+      revokeOrgRoleTeam: [
+        "DELETE /orgs/{org}/organization-roles/teams/{team_slug}/{role_id}"
+      ],
+      revokeOrgRoleUser: [
+        "DELETE /orgs/{org}/organization-roles/users/{username}/{role_id}"
+      ],
+      setImmutableReleasesSettings: [
+        "PUT /orgs/{org}/settings/immutable-releases"
+      ],
+      setImmutableReleasesSettingsRepositories: [
+        "PUT /orgs/{org}/settings/immutable-releases/repositories"
+      ],
+      setMembershipForUser: ["PUT /orgs/{org}/memberships/{username}"],
+      setPublicMembershipForAuthenticatedUser: [
+        "PUT /orgs/{org}/public_members/{username}"
+      ],
+      unblockUser: ["DELETE /orgs/{org}/blocks/{username}"],
+      update: ["PATCH /orgs/{org}"],
+      updateIssueType: ["PUT /orgs/{org}/issue-types/{issue_type_id}"],
+      updateMembershipForAuthenticatedUser: [
+        "PATCH /user/memberships/orgs/{org}"
+      ],
+      updatePatAccess: ["POST /orgs/{org}/personal-access-tokens/{pat_id}"],
+      updatePatAccesses: ["POST /orgs/{org}/personal-access-tokens"],
+      updateWebhook: ["PATCH /orgs/{org}/hooks/{hook_id}"],
+      updateWebhookConfigForOrg: ["PATCH /orgs/{org}/hooks/{hook_id}/config"]
+    },
+    packages: {
+      deletePackageForAuthenticatedUser: [
+        "DELETE /user/packages/{package_type}/{package_name}"
+      ],
+      deletePackageForOrg: [
+        "DELETE /orgs/{org}/packages/{package_type}/{package_name}"
+      ],
+      deletePackageForUser: [
+        "DELETE /users/{username}/packages/{package_type}/{package_name}"
+      ],
+      deletePackageVersionForAuthenticatedUser: [
+        "DELETE /user/packages/{package_type}/{package_name}/versions/{package_version_id}"
+      ],
+      deletePackageVersionForOrg: [
+        "DELETE /orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}"
+      ],
+      deletePackageVersionForUser: [
+        "DELETE /users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}"
+      ],
+      getAllPackageVersionsForAPackageOwnedByAnOrg: [
+        "GET /orgs/{org}/packages/{package_type}/{package_name}/versions",
+        {},
+        { renamed: ["packages", "getAllPackageVersionsForPackageOwnedByOrg"] }
+      ],
+      getAllPackageVersionsForAPackageOwnedByTheAuthenticatedUser: [
+        "GET /user/packages/{package_type}/{package_name}/versions",
+        {},
+        {
+          renamed: [
+            "packages",
+            "getAllPackageVersionsForPackageOwnedByAuthenticatedUser"
+          ]
+        }
+      ],
+      getAllPackageVersionsForPackageOwnedByAuthenticatedUser: [
+        "GET /user/packages/{package_type}/{package_name}/versions"
+      ],
+      getAllPackageVersionsForPackageOwnedByOrg: [
+        "GET /orgs/{org}/packages/{package_type}/{package_name}/versions"
+      ],
+      getAllPackageVersionsForPackageOwnedByUser: [
+        "GET /users/{username}/packages/{package_type}/{package_name}/versions"
+      ],
+      getPackageForAuthenticatedUser: [
+        "GET /user/packages/{package_type}/{package_name}"
+      ],
+      getPackageForOrganization: [
+        "GET /orgs/{org}/packages/{package_type}/{package_name}"
+      ],
+      getPackageForUser: [
+        "GET /users/{username}/packages/{package_type}/{package_name}"
+      ],
+      getPackageVersionForAuthenticatedUser: [
+        "GET /user/packages/{package_type}/{package_name}/versions/{package_version_id}"
+      ],
+      getPackageVersionForOrganization: [
+        "GET /orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}"
+      ],
+      getPackageVersionForUser: [
+        "GET /users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}"
+      ],
+      listDockerMigrationConflictingPackagesForAuthenticatedUser: [
+        "GET /user/docker/conflicts"
+      ],
+      listDockerMigrationConflictingPackagesForOrganization: [
+        "GET /orgs/{org}/docker/conflicts"
+      ],
+      listDockerMigrationConflictingPackagesForUser: [
+        "GET /users/{username}/docker/conflicts"
+      ],
+      listPackagesForAuthenticatedUser: ["GET /user/packages"],
+      listPackagesForOrganization: ["GET /orgs/{org}/packages"],
+      listPackagesForUser: ["GET /users/{username}/packages"],
+      restorePackageForAuthenticatedUser: [
+        "POST /user/packages/{package_type}/{package_name}/restore{?token}"
+      ],
+      restorePackageForOrg: [
+        "POST /orgs/{org}/packages/{package_type}/{package_name}/restore{?token}"
+      ],
+      restorePackageForUser: [
+        "POST /users/{username}/packages/{package_type}/{package_name}/restore{?token}"
+      ],
+      restorePackageVersionForAuthenticatedUser: [
+        "POST /user/packages/{package_type}/{package_name}/versions/{package_version_id}/restore"
+      ],
+      restorePackageVersionForOrg: [
+        "POST /orgs/{org}/packages/{package_type}/{package_name}/versions/{package_version_id}/restore"
+      ],
+      restorePackageVersionForUser: [
+        "POST /users/{username}/packages/{package_type}/{package_name}/versions/{package_version_id}/restore"
+      ]
+    },
+    privateRegistries: {
+      createOrgPrivateRegistry: ["POST /orgs/{org}/private-registries"],
+      deleteOrgPrivateRegistry: [
+        "DELETE /orgs/{org}/private-registries/{secret_name}"
+      ],
+      getOrgPrivateRegistry: ["GET /orgs/{org}/private-registries/{secret_name}"],
+      getOrgPublicKey: ["GET /orgs/{org}/private-registries/public-key"],
+      listOrgPrivateRegistries: ["GET /orgs/{org}/private-registries"],
+      updateOrgPrivateRegistry: [
+        "PATCH /orgs/{org}/private-registries/{secret_name}"
+      ]
+    },
+    projects: {
+      addItemForOrg: ["POST /orgs/{org}/projectsV2/{project_number}/items"],
+      addItemForUser: [
+        "POST /users/{username}/projectsV2/{project_number}/items"
+      ],
+      deleteItemForOrg: [
+        "DELETE /orgs/{org}/projectsV2/{project_number}/items/{item_id}"
+      ],
+      deleteItemForUser: [
+        "DELETE /users/{username}/projectsV2/{project_number}/items/{item_id}"
+      ],
+      getFieldForOrg: [
+        "GET /orgs/{org}/projectsV2/{project_number}/fields/{field_id}"
+      ],
+      getFieldForUser: [
+        "GET /users/{username}/projectsV2/{project_number}/fields/{field_id}"
+      ],
+      getForOrg: ["GET /orgs/{org}/projectsV2/{project_number}"],
+      getForUser: ["GET /users/{username}/projectsV2/{project_number}"],
+      getOrgItem: ["GET /orgs/{org}/projectsV2/{project_number}/items/{item_id}"],
+      getUserItem: [
+        "GET /users/{username}/projectsV2/{project_number}/items/{item_id}"
+      ],
+      listFieldsForOrg: ["GET /orgs/{org}/projectsV2/{project_number}/fields"],
+      listFieldsForUser: [
+        "GET /users/{username}/projectsV2/{project_number}/fields"
+      ],
+      listForOrg: ["GET /orgs/{org}/projectsV2"],
+      listForUser: ["GET /users/{username}/projectsV2"],
+      listItemsForOrg: ["GET /orgs/{org}/projectsV2/{project_number}/items"],
+      listItemsForUser: [
+        "GET /users/{username}/projectsV2/{project_number}/items"
+      ],
+      updateItemForOrg: [
+        "PATCH /orgs/{org}/projectsV2/{project_number}/items/{item_id}"
+      ],
+      updateItemForUser: [
+        "PATCH /users/{username}/projectsV2/{project_number}/items/{item_id}"
+      ]
+    },
+    pulls: {
+      checkIfMerged: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/merge"],
+      create: ["POST /repos/{owner}/{repo}/pulls"],
+      createReplyForReviewComment: [
+        "POST /repos/{owner}/{repo}/pulls/{pull_number}/comments/{comment_id}/replies"
+      ],
+      createReview: ["POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews"],
+      createReviewComment: [
+        "POST /repos/{owner}/{repo}/pulls/{pull_number}/comments"
+      ],
+      deletePendingReview: [
+        "DELETE /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}"
+      ],
+      deleteReviewComment: [
+        "DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}"
+      ],
+      dismissReview: [
+        "PUT /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/dismissals"
+      ],
+      get: ["GET /repos/{owner}/{repo}/pulls/{pull_number}"],
+      getReview: [
+        "GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}"
+      ],
+      getReviewComment: ["GET /repos/{owner}/{repo}/pulls/comments/{comment_id}"],
+      list: ["GET /repos/{owner}/{repo}/pulls"],
+      listCommentsForReview: [
+        "GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/comments"
+      ],
+      listCommits: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/commits"],
+      listFiles: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/files"],
+      listRequestedReviewers: [
+        "GET /repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers"
+      ],
+      listReviewComments: [
+        "GET /repos/{owner}/{repo}/pulls/{pull_number}/comments"
+      ],
+      listReviewCommentsForRepo: ["GET /repos/{owner}/{repo}/pulls/comments"],
+      listReviews: ["GET /repos/{owner}/{repo}/pulls/{pull_number}/reviews"],
+      merge: ["PUT /repos/{owner}/{repo}/pulls/{pull_number}/merge"],
+      removeRequestedReviewers: [
+        "DELETE /repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers"
+      ],
+      requestReviewers: [
+        "POST /repos/{owner}/{repo}/pulls/{pull_number}/requested_reviewers"
+      ],
+      submitReview: [
+        "POST /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}/events"
+      ],
+      update: ["PATCH /repos/{owner}/{repo}/pulls/{pull_number}"],
+      updateBranch: [
+        "PUT /repos/{owner}/{repo}/pulls/{pull_number}/update-branch"
+      ],
+      updateReview: [
+        "PUT /repos/{owner}/{repo}/pulls/{pull_number}/reviews/{review_id}"
+      ],
+      updateReviewComment: [
+        "PATCH /repos/{owner}/{repo}/pulls/comments/{comment_id}"
+      ]
+    },
+    rateLimit: { get: ["GET /rate_limit"] },
+    reactions: {
+      createForCommitComment: [
+        "POST /repos/{owner}/{repo}/comments/{comment_id}/reactions"
+      ],
+      createForIssue: [
+        "POST /repos/{owner}/{repo}/issues/{issue_number}/reactions"
+      ],
+      createForIssueComment: [
+        "POST /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions"
+      ],
+      createForPullRequestReviewComment: [
+        "POST /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions"
+      ],
+      createForRelease: [
+        "POST /repos/{owner}/{repo}/releases/{release_id}/reactions"
+      ],
+      createForTeamDiscussionCommentInOrg: [
+        "POST /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}/reactions"
+      ],
+      createForTeamDiscussionInOrg: [
+        "POST /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/reactions"
+      ],
+      deleteForCommitComment: [
+        "DELETE /repos/{owner}/{repo}/comments/{comment_id}/reactions/{reaction_id}"
+      ],
+      deleteForIssue: [
+        "DELETE /repos/{owner}/{repo}/issues/{issue_number}/reactions/{reaction_id}"
+      ],
+      deleteForIssueComment: [
+        "DELETE /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions/{reaction_id}"
+      ],
+      deleteForPullRequestComment: [
+        "DELETE /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions/{reaction_id}"
+      ],
+      deleteForRelease: [
+        "DELETE /repos/{owner}/{repo}/releases/{release_id}/reactions/{reaction_id}"
+      ],
+      deleteForTeamDiscussion: [
+        "DELETE /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/reactions/{reaction_id}"
+      ],
+      deleteForTeamDiscussionComment: [
+        "DELETE /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}/reactions/{reaction_id}"
+      ],
+      listForCommitComment: [
+        "GET /repos/{owner}/{repo}/comments/{comment_id}/reactions"
+      ],
+      listForIssue: ["GET /repos/{owner}/{repo}/issues/{issue_number}/reactions"],
+      listForIssueComment: [
+        "GET /repos/{owner}/{repo}/issues/comments/{comment_id}/reactions"
+      ],
+      listForPullRequestReviewComment: [
+        "GET /repos/{owner}/{repo}/pulls/comments/{comment_id}/reactions"
+      ],
+      listForRelease: [
+        "GET /repos/{owner}/{repo}/releases/{release_id}/reactions"
+      ],
+      listForTeamDiscussionCommentInOrg: [
+        "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}/reactions"
+      ],
+      listForTeamDiscussionInOrg: [
+        "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/reactions"
+      ]
+    },
+    repos: {
+      acceptInvitation: [
+        "PATCH /user/repository_invitations/{invitation_id}",
+        {},
+        { renamed: ["repos", "acceptInvitationForAuthenticatedUser"] }
+      ],
+      acceptInvitationForAuthenticatedUser: [
+        "PATCH /user/repository_invitations/{invitation_id}"
+      ],
+      addAppAccessRestrictions: [
+        "POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps",
+        {},
+        { mapToData: "apps" }
+      ],
+      addCollaborator: ["PUT /repos/{owner}/{repo}/collaborators/{username}"],
+      addStatusCheckContexts: [
+        "POST /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts",
+        {},
+        { mapToData: "contexts" }
+      ],
+      addTeamAccessRestrictions: [
+        "POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams",
+        {},
+        { mapToData: "teams" }
+      ],
+      addUserAccessRestrictions: [
+        "POST /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users",
+        {},
+        { mapToData: "users" }
+      ],
+      cancelPagesDeployment: [
+        "POST /repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}/cancel"
+      ],
+      checkAutomatedSecurityFixes: [
+        "GET /repos/{owner}/{repo}/automated-security-fixes"
+      ],
+      checkCollaborator: ["GET /repos/{owner}/{repo}/collaborators/{username}"],
+      checkImmutableReleases: ["GET /repos/{owner}/{repo}/immutable-releases"],
+      checkPrivateVulnerabilityReporting: [
+        "GET /repos/{owner}/{repo}/private-vulnerability-reporting"
+      ],
+      checkVulnerabilityAlerts: [
+        "GET /repos/{owner}/{repo}/vulnerability-alerts"
+      ],
+      codeownersErrors: ["GET /repos/{owner}/{repo}/codeowners/errors"],
+      compareCommits: ["GET /repos/{owner}/{repo}/compare/{base}...{head}"],
+      compareCommitsWithBasehead: [
+        "GET /repos/{owner}/{repo}/compare/{basehead}"
+      ],
+      createAttestation: ["POST /repos/{owner}/{repo}/attestations"],
+      createAutolink: ["POST /repos/{owner}/{repo}/autolinks"],
+      createCommitComment: [
+        "POST /repos/{owner}/{repo}/commits/{commit_sha}/comments"
+      ],
+      createCommitSignatureProtection: [
+        "POST /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures"
+      ],
+      createCommitStatus: ["POST /repos/{owner}/{repo}/statuses/{sha}"],
+      createDeployKey: ["POST /repos/{owner}/{repo}/keys"],
+      createDeployment: ["POST /repos/{owner}/{repo}/deployments"],
+      createDeploymentBranchPolicy: [
+        "POST /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies"
+      ],
+      createDeploymentProtectionRule: [
+        "POST /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules"
+      ],
+      createDeploymentStatus: [
+        "POST /repos/{owner}/{repo}/deployments/{deployment_id}/statuses"
+      ],
+      createDispatchEvent: ["POST /repos/{owner}/{repo}/dispatches"],
+      createForAuthenticatedUser: ["POST /user/repos"],
+      createFork: ["POST /repos/{owner}/{repo}/forks"],
+      createInOrg: ["POST /orgs/{org}/repos"],
+      createOrUpdateEnvironment: [
+        "PUT /repos/{owner}/{repo}/environments/{environment_name}"
+      ],
+      createOrUpdateFileContents: ["PUT /repos/{owner}/{repo}/contents/{path}"],
+      createOrgRuleset: ["POST /orgs/{org}/rulesets"],
+      createPagesDeployment: ["POST /repos/{owner}/{repo}/pages/deployments"],
+      createPagesSite: ["POST /repos/{owner}/{repo}/pages"],
+      createRelease: ["POST /repos/{owner}/{repo}/releases"],
+      createRepoRuleset: ["POST /repos/{owner}/{repo}/rulesets"],
+      createUsingTemplate: [
+        "POST /repos/{template_owner}/{template_repo}/generate"
+      ],
+      createWebhook: ["POST /repos/{owner}/{repo}/hooks"],
+      customPropertiesForReposCreateOrUpdateRepositoryValues: [
+        "PATCH /repos/{owner}/{repo}/properties/values"
+      ],
+      customPropertiesForReposGetRepositoryValues: [
+        "GET /repos/{owner}/{repo}/properties/values"
+      ],
+      declineInvitation: [
+        "DELETE /user/repository_invitations/{invitation_id}",
+        {},
+        { renamed: ["repos", "declineInvitationForAuthenticatedUser"] }
+      ],
+      declineInvitationForAuthenticatedUser: [
+        "DELETE /user/repository_invitations/{invitation_id}"
+      ],
+      delete: ["DELETE /repos/{owner}/{repo}"],
+      deleteAccessRestrictions: [
+        "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions"
+      ],
+      deleteAdminBranchProtection: [
+        "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins"
+      ],
+      deleteAnEnvironment: [
+        "DELETE /repos/{owner}/{repo}/environments/{environment_name}"
+      ],
+      deleteAutolink: ["DELETE /repos/{owner}/{repo}/autolinks/{autolink_id}"],
+      deleteBranchProtection: [
+        "DELETE /repos/{owner}/{repo}/branches/{branch}/protection"
+      ],
+      deleteCommitComment: ["DELETE /repos/{owner}/{repo}/comments/{comment_id}"],
+      deleteCommitSignatureProtection: [
+        "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures"
+      ],
+      deleteDeployKey: ["DELETE /repos/{owner}/{repo}/keys/{key_id}"],
+      deleteDeployment: [
+        "DELETE /repos/{owner}/{repo}/deployments/{deployment_id}"
+      ],
+      deleteDeploymentBranchPolicy: [
+        "DELETE /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies/{branch_policy_id}"
+      ],
+      deleteFile: ["DELETE /repos/{owner}/{repo}/contents/{path}"],
+      deleteInvitation: [
+        "DELETE /repos/{owner}/{repo}/invitations/{invitation_id}"
+      ],
+      deleteOrgRuleset: ["DELETE /orgs/{org}/rulesets/{ruleset_id}"],
+      deletePagesSite: ["DELETE /repos/{owner}/{repo}/pages"],
+      deletePullRequestReviewProtection: [
+        "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews"
+      ],
+      deleteRelease: ["DELETE /repos/{owner}/{repo}/releases/{release_id}"],
+      deleteReleaseAsset: [
+        "DELETE /repos/{owner}/{repo}/releases/assets/{asset_id}"
+      ],
+      deleteRepoRuleset: ["DELETE /repos/{owner}/{repo}/rulesets/{ruleset_id}"],
+      deleteWebhook: ["DELETE /repos/{owner}/{repo}/hooks/{hook_id}"],
+      disableAutomatedSecurityFixes: [
+        "DELETE /repos/{owner}/{repo}/automated-security-fixes"
+      ],
+      disableDeploymentProtectionRule: [
+        "DELETE /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules/{protection_rule_id}"
+      ],
+      disableImmutableReleases: [
+        "DELETE /repos/{owner}/{repo}/immutable-releases"
+      ],
+      disablePrivateVulnerabilityReporting: [
+        "DELETE /repos/{owner}/{repo}/private-vulnerability-reporting"
+      ],
+      disableVulnerabilityAlerts: [
+        "DELETE /repos/{owner}/{repo}/vulnerability-alerts"
+      ],
+      downloadArchive: [
+        "GET /repos/{owner}/{repo}/zipball/{ref}",
+        {},
+        { renamed: ["repos", "downloadZipballArchive"] }
+      ],
+      downloadTarballArchive: ["GET /repos/{owner}/{repo}/tarball/{ref}"],
+      downloadZipballArchive: ["GET /repos/{owner}/{repo}/zipball/{ref}"],
+      enableAutomatedSecurityFixes: [
+        "PUT /repos/{owner}/{repo}/automated-security-fixes"
+      ],
+      enableImmutableReleases: ["PUT /repos/{owner}/{repo}/immutable-releases"],
+      enablePrivateVulnerabilityReporting: [
+        "PUT /repos/{owner}/{repo}/private-vulnerability-reporting"
+      ],
+      enableVulnerabilityAlerts: [
+        "PUT /repos/{owner}/{repo}/vulnerability-alerts"
+      ],
+      generateReleaseNotes: [
+        "POST /repos/{owner}/{repo}/releases/generate-notes"
+      ],
+      get: ["GET /repos/{owner}/{repo}"],
+      getAccessRestrictions: [
+        "GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions"
+      ],
+      getAdminBranchProtection: [
+        "GET /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins"
+      ],
+      getAllDeploymentProtectionRules: [
+        "GET /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules"
+      ],
+      getAllEnvironments: ["GET /repos/{owner}/{repo}/environments"],
+      getAllStatusCheckContexts: [
+        "GET /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts"
+      ],
+      getAllTopics: ["GET /repos/{owner}/{repo}/topics"],
+      getAppsWithAccessToProtectedBranch: [
+        "GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps"
+      ],
+      getAutolink: ["GET /repos/{owner}/{repo}/autolinks/{autolink_id}"],
+      getBranch: ["GET /repos/{owner}/{repo}/branches/{branch}"],
+      getBranchProtection: [
+        "GET /repos/{owner}/{repo}/branches/{branch}/protection"
+      ],
+      getBranchRules: ["GET /repos/{owner}/{repo}/rules/branches/{branch}"],
+      getClones: ["GET /repos/{owner}/{repo}/traffic/clones"],
+      getCodeFrequencyStats: ["GET /repos/{owner}/{repo}/stats/code_frequency"],
+      getCollaboratorPermissionLevel: [
+        "GET /repos/{owner}/{repo}/collaborators/{username}/permission"
+      ],
+      getCombinedStatusForRef: ["GET /repos/{owner}/{repo}/commits/{ref}/status"],
+      getCommit: ["GET /repos/{owner}/{repo}/commits/{ref}"],
+      getCommitActivityStats: ["GET /repos/{owner}/{repo}/stats/commit_activity"],
+      getCommitComment: ["GET /repos/{owner}/{repo}/comments/{comment_id}"],
+      getCommitSignatureProtection: [
+        "GET /repos/{owner}/{repo}/branches/{branch}/protection/required_signatures"
+      ],
+      getCommunityProfileMetrics: ["GET /repos/{owner}/{repo}/community/profile"],
+      getContent: ["GET /repos/{owner}/{repo}/contents/{path}"],
+      getContributorsStats: ["GET /repos/{owner}/{repo}/stats/contributors"],
+      getCustomDeploymentProtectionRule: [
+        "GET /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules/{protection_rule_id}"
+      ],
+      getDeployKey: ["GET /repos/{owner}/{repo}/keys/{key_id}"],
+      getDeployment: ["GET /repos/{owner}/{repo}/deployments/{deployment_id}"],
+      getDeploymentBranchPolicy: [
+        "GET /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies/{branch_policy_id}"
+      ],
+      getDeploymentStatus: [
+        "GET /repos/{owner}/{repo}/deployments/{deployment_id}/statuses/{status_id}"
+      ],
+      getEnvironment: [
+        "GET /repos/{owner}/{repo}/environments/{environment_name}"
+      ],
+      getLatestPagesBuild: ["GET /repos/{owner}/{repo}/pages/builds/latest"],
+      getLatestRelease: ["GET /repos/{owner}/{repo}/releases/latest"],
+      getOrgRuleSuite: ["GET /orgs/{org}/rulesets/rule-suites/{rule_suite_id}"],
+      getOrgRuleSuites: ["GET /orgs/{org}/rulesets/rule-suites"],
+      getOrgRuleset: ["GET /orgs/{org}/rulesets/{ruleset_id}"],
+      getOrgRulesets: ["GET /orgs/{org}/rulesets"],
+      getPages: ["GET /repos/{owner}/{repo}/pages"],
+      getPagesBuild: ["GET /repos/{owner}/{repo}/pages/builds/{build_id}"],
+      getPagesDeployment: [
+        "GET /repos/{owner}/{repo}/pages/deployments/{pages_deployment_id}"
+      ],
+      getPagesHealthCheck: ["GET /repos/{owner}/{repo}/pages/health"],
+      getParticipationStats: ["GET /repos/{owner}/{repo}/stats/participation"],
+      getPullRequestReviewProtection: [
+        "GET /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews"
+      ],
+      getPunchCardStats: ["GET /repos/{owner}/{repo}/stats/punch_card"],
+      getReadme: ["GET /repos/{owner}/{repo}/readme"],
+      getReadmeInDirectory: ["GET /repos/{owner}/{repo}/readme/{dir}"],
+      getRelease: ["GET /repos/{owner}/{repo}/releases/{release_id}"],
+      getReleaseAsset: ["GET /repos/{owner}/{repo}/releases/assets/{asset_id}"],
+      getReleaseByTag: ["GET /repos/{owner}/{repo}/releases/tags/{tag}"],
+      getRepoRuleSuite: [
+        "GET /repos/{owner}/{repo}/rulesets/rule-suites/{rule_suite_id}"
+      ],
+      getRepoRuleSuites: ["GET /repos/{owner}/{repo}/rulesets/rule-suites"],
+      getRepoRuleset: ["GET /repos/{owner}/{repo}/rulesets/{ruleset_id}"],
+      getRepoRulesetHistory: [
+        "GET /repos/{owner}/{repo}/rulesets/{ruleset_id}/history"
+      ],
+      getRepoRulesetVersion: [
+        "GET /repos/{owner}/{repo}/rulesets/{ruleset_id}/history/{version_id}"
+      ],
+      getRepoRulesets: ["GET /repos/{owner}/{repo}/rulesets"],
+      getStatusChecksProtection: [
+        "GET /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks"
+      ],
+      getTeamsWithAccessToProtectedBranch: [
+        "GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams"
+      ],
+      getTopPaths: ["GET /repos/{owner}/{repo}/traffic/popular/paths"],
+      getTopReferrers: ["GET /repos/{owner}/{repo}/traffic/popular/referrers"],
+      getUsersWithAccessToProtectedBranch: [
+        "GET /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users"
+      ],
+      getViews: ["GET /repos/{owner}/{repo}/traffic/views"],
+      getWebhook: ["GET /repos/{owner}/{repo}/hooks/{hook_id}"],
+      getWebhookConfigForRepo: [
+        "GET /repos/{owner}/{repo}/hooks/{hook_id}/config"
+      ],
+      getWebhookDelivery: [
+        "GET /repos/{owner}/{repo}/hooks/{hook_id}/deliveries/{delivery_id}"
+      ],
+      listActivities: ["GET /repos/{owner}/{repo}/activity"],
+      listAttestations: [
+        "GET /repos/{owner}/{repo}/attestations/{subject_digest}"
+      ],
+      listAutolinks: ["GET /repos/{owner}/{repo}/autolinks"],
+      listBranches: ["GET /repos/{owner}/{repo}/branches"],
+      listBranchesForHeadCommit: [
+        "GET /repos/{owner}/{repo}/commits/{commit_sha}/branches-where-head"
+      ],
+      listCollaborators: ["GET /repos/{owner}/{repo}/collaborators"],
+      listCommentsForCommit: [
+        "GET /repos/{owner}/{repo}/commits/{commit_sha}/comments"
+      ],
+      listCommitCommentsForRepo: ["GET /repos/{owner}/{repo}/comments"],
+      listCommitStatusesForRef: [
+        "GET /repos/{owner}/{repo}/commits/{ref}/statuses"
+      ],
+      listCommits: ["GET /repos/{owner}/{repo}/commits"],
+      listContributors: ["GET /repos/{owner}/{repo}/contributors"],
+      listCustomDeploymentRuleIntegrations: [
+        "GET /repos/{owner}/{repo}/environments/{environment_name}/deployment_protection_rules/apps"
+      ],
+      listDeployKeys: ["GET /repos/{owner}/{repo}/keys"],
+      listDeploymentBranchPolicies: [
+        "GET /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies"
+      ],
+      listDeploymentStatuses: [
+        "GET /repos/{owner}/{repo}/deployments/{deployment_id}/statuses"
+      ],
+      listDeployments: ["GET /repos/{owner}/{repo}/deployments"],
+      listForAuthenticatedUser: ["GET /user/repos"],
+      listForOrg: ["GET /orgs/{org}/repos"],
+      listForUser: ["GET /users/{username}/repos"],
+      listForks: ["GET /repos/{owner}/{repo}/forks"],
+      listInvitations: ["GET /repos/{owner}/{repo}/invitations"],
+      listInvitationsForAuthenticatedUser: ["GET /user/repository_invitations"],
+      listLanguages: ["GET /repos/{owner}/{repo}/languages"],
+      listPagesBuilds: ["GET /repos/{owner}/{repo}/pages/builds"],
+      listPublic: ["GET /repositories"],
+      listPullRequestsAssociatedWithCommit: [
+        "GET /repos/{owner}/{repo}/commits/{commit_sha}/pulls"
+      ],
+      listReleaseAssets: [
+        "GET /repos/{owner}/{repo}/releases/{release_id}/assets"
+      ],
+      listReleases: ["GET /repos/{owner}/{repo}/releases"],
+      listTags: ["GET /repos/{owner}/{repo}/tags"],
+      listTeams: ["GET /repos/{owner}/{repo}/teams"],
+      listWebhookDeliveries: [
+        "GET /repos/{owner}/{repo}/hooks/{hook_id}/deliveries"
+      ],
+      listWebhooks: ["GET /repos/{owner}/{repo}/hooks"],
+      merge: ["POST /repos/{owner}/{repo}/merges"],
+      mergeUpstream: ["POST /repos/{owner}/{repo}/merge-upstream"],
+      pingWebhook: ["POST /repos/{owner}/{repo}/hooks/{hook_id}/pings"],
+      redeliverWebhookDelivery: [
+        "POST /repos/{owner}/{repo}/hooks/{hook_id}/deliveries/{delivery_id}/attempts"
+      ],
+      removeAppAccessRestrictions: [
+        "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps",
+        {},
+        { mapToData: "apps" }
+      ],
+      removeCollaborator: [
+        "DELETE /repos/{owner}/{repo}/collaborators/{username}"
+      ],
+      removeStatusCheckContexts: [
+        "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts",
+        {},
+        { mapToData: "contexts" }
+      ],
+      removeStatusCheckProtection: [
+        "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks"
+      ],
+      removeTeamAccessRestrictions: [
+        "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams",
+        {},
+        { mapToData: "teams" }
+      ],
+      removeUserAccessRestrictions: [
+        "DELETE /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users",
+        {},
+        { mapToData: "users" }
+      ],
+      renameBranch: ["POST /repos/{owner}/{repo}/branches/{branch}/rename"],
+      replaceAllTopics: ["PUT /repos/{owner}/{repo}/topics"],
+      requestPagesBuild: ["POST /repos/{owner}/{repo}/pages/builds"],
+      setAdminBranchProtection: [
+        "POST /repos/{owner}/{repo}/branches/{branch}/protection/enforce_admins"
+      ],
+      setAppAccessRestrictions: [
+        "PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/apps",
+        {},
+        { mapToData: "apps" }
+      ],
+      setStatusCheckContexts: [
+        "PUT /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks/contexts",
+        {},
+        { mapToData: "contexts" }
+      ],
+      setTeamAccessRestrictions: [
+        "PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/teams",
+        {},
+        { mapToData: "teams" }
+      ],
+      setUserAccessRestrictions: [
+        "PUT /repos/{owner}/{repo}/branches/{branch}/protection/restrictions/users",
+        {},
+        { mapToData: "users" }
+      ],
+      testPushWebhook: ["POST /repos/{owner}/{repo}/hooks/{hook_id}/tests"],
+      transfer: ["POST /repos/{owner}/{repo}/transfer"],
+      update: ["PATCH /repos/{owner}/{repo}"],
+      updateBranchProtection: [
+        "PUT /repos/{owner}/{repo}/branches/{branch}/protection"
+      ],
+      updateCommitComment: ["PATCH /repos/{owner}/{repo}/comments/{comment_id}"],
+      updateDeploymentBranchPolicy: [
+        "PUT /repos/{owner}/{repo}/environments/{environment_name}/deployment-branch-policies/{branch_policy_id}"
+      ],
+      updateInformationAboutPagesSite: ["PUT /repos/{owner}/{repo}/pages"],
+      updateInvitation: [
+        "PATCH /repos/{owner}/{repo}/invitations/{invitation_id}"
+      ],
+      updateOrgRuleset: ["PUT /orgs/{org}/rulesets/{ruleset_id}"],
+      updatePullRequestReviewProtection: [
+        "PATCH /repos/{owner}/{repo}/branches/{branch}/protection/required_pull_request_reviews"
+      ],
+      updateRelease: ["PATCH /repos/{owner}/{repo}/releases/{release_id}"],
+      updateReleaseAsset: [
+        "PATCH /repos/{owner}/{repo}/releases/assets/{asset_id}"
+      ],
+      updateRepoRuleset: ["PUT /repos/{owner}/{repo}/rulesets/{ruleset_id}"],
+      updateStatusCheckPotection: [
+        "PATCH /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks",
+        {},
+        { renamed: ["repos", "updateStatusCheckProtection"] }
+      ],
+      updateStatusCheckProtection: [
+        "PATCH /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks"
+      ],
+      updateWebhook: ["PATCH /repos/{owner}/{repo}/hooks/{hook_id}"],
+      updateWebhookConfigForRepo: [
+        "PATCH /repos/{owner}/{repo}/hooks/{hook_id}/config"
+      ],
+      uploadReleaseAsset: [
+        "POST /repos/{owner}/{repo}/releases/{release_id}/assets{?name,label}",
+        { baseUrl: "https://uploads.github.com" }
+      ]
+    },
+    search: {
+      code: ["GET /search/code"],
+      commits: ["GET /search/commits"],
+      issuesAndPullRequests: ["GET /search/issues"],
+      labels: ["GET /search/labels"],
+      repos: ["GET /search/repositories"],
+      topics: ["GET /search/topics"],
+      users: ["GET /search/users"]
+    },
+    secretScanning: {
+      createPushProtectionBypass: [
+        "POST /repos/{owner}/{repo}/secret-scanning/push-protection-bypasses"
+      ],
+      getAlert: [
+        "GET /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}"
+      ],
+      getScanHistory: ["GET /repos/{owner}/{repo}/secret-scanning/scan-history"],
+      listAlertsForOrg: ["GET /orgs/{org}/secret-scanning/alerts"],
+      listAlertsForRepo: ["GET /repos/{owner}/{repo}/secret-scanning/alerts"],
+      listLocationsForAlert: [
+        "GET /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}/locations"
+      ],
+      listOrgPatternConfigs: [
+        "GET /orgs/{org}/secret-scanning/pattern-configurations"
+      ],
+      updateAlert: [
+        "PATCH /repos/{owner}/{repo}/secret-scanning/alerts/{alert_number}"
+      ],
+      updateOrgPatternConfigs: [
+        "PATCH /orgs/{org}/secret-scanning/pattern-configurations"
+      ]
+    },
+    securityAdvisories: {
+      createFork: [
+        "POST /repos/{owner}/{repo}/security-advisories/{ghsa_id}/forks"
+      ],
+      createPrivateVulnerabilityReport: [
+        "POST /repos/{owner}/{repo}/security-advisories/reports"
+      ],
+      createRepositoryAdvisory: [
+        "POST /repos/{owner}/{repo}/security-advisories"
+      ],
+      createRepositoryAdvisoryCveRequest: [
+        "POST /repos/{owner}/{repo}/security-advisories/{ghsa_id}/cve"
+      ],
+      getGlobalAdvisory: ["GET /advisories/{ghsa_id}"],
+      getRepositoryAdvisory: [
+        "GET /repos/{owner}/{repo}/security-advisories/{ghsa_id}"
+      ],
+      listGlobalAdvisories: ["GET /advisories"],
+      listOrgRepositoryAdvisories: ["GET /orgs/{org}/security-advisories"],
+      listRepositoryAdvisories: ["GET /repos/{owner}/{repo}/security-advisories"],
+      updateRepositoryAdvisory: [
+        "PATCH /repos/{owner}/{repo}/security-advisories/{ghsa_id}"
+      ]
+    },
+    teams: {
+      addOrUpdateMembershipForUserInOrg: [
+        "PUT /orgs/{org}/teams/{team_slug}/memberships/{username}"
+      ],
+      addOrUpdateRepoPermissionsInOrg: [
+        "PUT /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}"
+      ],
+      checkPermissionsForRepoInOrg: [
+        "GET /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}"
+      ],
+      create: ["POST /orgs/{org}/teams"],
+      createDiscussionCommentInOrg: [
+        "POST /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments"
+      ],
+      createDiscussionInOrg: ["POST /orgs/{org}/teams/{team_slug}/discussions"],
+      deleteDiscussionCommentInOrg: [
+        "DELETE /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}"
+      ],
+      deleteDiscussionInOrg: [
+        "DELETE /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}"
+      ],
+      deleteInOrg: ["DELETE /orgs/{org}/teams/{team_slug}"],
+      getByName: ["GET /orgs/{org}/teams/{team_slug}"],
+      getDiscussionCommentInOrg: [
+        "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}"
+      ],
+      getDiscussionInOrg: [
+        "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}"
+      ],
+      getMembershipForUserInOrg: [
+        "GET /orgs/{org}/teams/{team_slug}/memberships/{username}"
+      ],
+      list: ["GET /orgs/{org}/teams"],
+      listChildInOrg: ["GET /orgs/{org}/teams/{team_slug}/teams"],
+      listDiscussionCommentsInOrg: [
+        "GET /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments"
+      ],
+      listDiscussionsInOrg: ["GET /orgs/{org}/teams/{team_slug}/discussions"],
+      listForAuthenticatedUser: ["GET /user/teams"],
+      listMembersInOrg: ["GET /orgs/{org}/teams/{team_slug}/members"],
+      listPendingInvitationsInOrg: [
+        "GET /orgs/{org}/teams/{team_slug}/invitations"
+      ],
+      listReposInOrg: ["GET /orgs/{org}/teams/{team_slug}/repos"],
+      removeMembershipForUserInOrg: [
+        "DELETE /orgs/{org}/teams/{team_slug}/memberships/{username}"
+      ],
+      removeRepoInOrg: [
+        "DELETE /orgs/{org}/teams/{team_slug}/repos/{owner}/{repo}"
+      ],
+      updateDiscussionCommentInOrg: [
+        "PATCH /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}/comments/{comment_number}"
+      ],
+      updateDiscussionInOrg: [
+        "PATCH /orgs/{org}/teams/{team_slug}/discussions/{discussion_number}"
+      ],
+      updateInOrg: ["PATCH /orgs/{org}/teams/{team_slug}"]
+    },
+    users: {
+      addEmailForAuthenticated: [
+        "POST /user/emails",
+        {},
+        { renamed: ["users", "addEmailForAuthenticatedUser"] }
+      ],
+      addEmailForAuthenticatedUser: ["POST /user/emails"],
+      addSocialAccountForAuthenticatedUser: ["POST /user/social_accounts"],
+      block: ["PUT /user/blocks/{username}"],
+      checkBlocked: ["GET /user/blocks/{username}"],
+      checkFollowingForUser: ["GET /users/{username}/following/{target_user}"],
+      checkPersonIsFollowedByAuthenticated: ["GET /user/following/{username}"],
+      createGpgKeyForAuthenticated: [
+        "POST /user/gpg_keys",
+        {},
+        { renamed: ["users", "createGpgKeyForAuthenticatedUser"] }
+      ],
+      createGpgKeyForAuthenticatedUser: ["POST /user/gpg_keys"],
+      createPublicSshKeyForAuthenticated: [
+        "POST /user/keys",
+        {},
+        { renamed: ["users", "createPublicSshKeyForAuthenticatedUser"] }
+      ],
+      createPublicSshKeyForAuthenticatedUser: ["POST /user/keys"],
+      createSshSigningKeyForAuthenticatedUser: ["POST /user/ssh_signing_keys"],
+      deleteAttestationsBulk: [
+        "POST /users/{username}/attestations/delete-request"
+      ],
+      deleteAttestationsById: [
+        "DELETE /users/{username}/attestations/{attestation_id}"
+      ],
+      deleteAttestationsBySubjectDigest: [
+        "DELETE /users/{username}/attestations/digest/{subject_digest}"
+      ],
+      deleteEmailForAuthenticated: [
+        "DELETE /user/emails",
+        {},
+        { renamed: ["users", "deleteEmailForAuthenticatedUser"] }
+      ],
+      deleteEmailForAuthenticatedUser: ["DELETE /user/emails"],
+      deleteGpgKeyForAuthenticated: [
+        "DELETE /user/gpg_keys/{gpg_key_id}",
+        {},
+        { renamed: ["users", "deleteGpgKeyForAuthenticatedUser"] }
+      ],
+      deleteGpgKeyForAuthenticatedUser: ["DELETE /user/gpg_keys/{gpg_key_id}"],
+      deletePublicSshKeyForAuthenticated: [
+        "DELETE /user/keys/{key_id}",
+        {},
+        { renamed: ["users", "deletePublicSshKeyForAuthenticatedUser"] }
+      ],
+      deletePublicSshKeyForAuthenticatedUser: ["DELETE /user/keys/{key_id}"],
+      deleteSocialAccountForAuthenticatedUser: ["DELETE /user/social_accounts"],
+      deleteSshSigningKeyForAuthenticatedUser: [
+        "DELETE /user/ssh_signing_keys/{ssh_signing_key_id}"
+      ],
+      follow: ["PUT /user/following/{username}"],
+      getAuthenticated: ["GET /user"],
+      getById: ["GET /user/{account_id}"],
+      getByUsername: ["GET /users/{username}"],
+      getContextForUser: ["GET /users/{username}/hovercard"],
+      getGpgKeyForAuthenticated: [
+        "GET /user/gpg_keys/{gpg_key_id}",
+        {},
+        { renamed: ["users", "getGpgKeyForAuthenticatedUser"] }
+      ],
+      getGpgKeyForAuthenticatedUser: ["GET /user/gpg_keys/{gpg_key_id}"],
+      getPublicSshKeyForAuthenticated: [
+        "GET /user/keys/{key_id}",
+        {},
+        { renamed: ["users", "getPublicSshKeyForAuthenticatedUser"] }
+      ],
+      getPublicSshKeyForAuthenticatedUser: ["GET /user/keys/{key_id}"],
+      getSshSigningKeyForAuthenticatedUser: [
+        "GET /user/ssh_signing_keys/{ssh_signing_key_id}"
+      ],
+      list: ["GET /users"],
+      listAttestations: ["GET /users/{username}/attestations/{subject_digest}"],
+      listAttestationsBulk: [
+        "POST /users/{username}/attestations/bulk-list{?per_page,before,after}"
+      ],
+      listBlockedByAuthenticated: [
+        "GET /user/blocks",
+        {},
+        { renamed: ["users", "listBlockedByAuthenticatedUser"] }
+      ],
+      listBlockedByAuthenticatedUser: ["GET /user/blocks"],
+      listEmailsForAuthenticated: [
+        "GET /user/emails",
+        {},
+        { renamed: ["users", "listEmailsForAuthenticatedUser"] }
+      ],
+      listEmailsForAuthenticatedUser: ["GET /user/emails"],
+      listFollowedByAuthenticated: [
+        "GET /user/following",
+        {},
+        { renamed: ["users", "listFollowedByAuthenticatedUser"] }
+      ],
+      listFollowedByAuthenticatedUser: ["GET /user/following"],
+      listFollowersForAuthenticatedUser: ["GET /user/followers"],
+      listFollowersForUser: ["GET /users/{username}/followers"],
+      listFollowingForUser: ["GET /users/{username}/following"],
+      listGpgKeysForAuthenticated: [
+        "GET /user/gpg_keys",
+        {},
+        { renamed: ["users", "listGpgKeysForAuthenticatedUser"] }
+      ],
+      listGpgKeysForAuthenticatedUser: ["GET /user/gpg_keys"],
+      listGpgKeysForUser: ["GET /users/{username}/gpg_keys"],
+      listPublicEmailsForAuthenticated: [
+        "GET /user/public_emails",
+        {},
+        { renamed: ["users", "listPublicEmailsForAuthenticatedUser"] }
+      ],
+      listPublicEmailsForAuthenticatedUser: ["GET /user/public_emails"],
+      listPublicKeysForUser: ["GET /users/{username}/keys"],
+      listPublicSshKeysForAuthenticated: [
+        "GET /user/keys",
+        {},
+        { renamed: ["users", "listPublicSshKeysForAuthenticatedUser"] }
+      ],
+      listPublicSshKeysForAuthenticatedUser: ["GET /user/keys"],
+      listSocialAccountsForAuthenticatedUser: ["GET /user/social_accounts"],
+      listSocialAccountsForUser: ["GET /users/{username}/social_accounts"],
+      listSshSigningKeysForAuthenticatedUser: ["GET /user/ssh_signing_keys"],
+      listSshSigningKeysForUser: ["GET /users/{username}/ssh_signing_keys"],
+      setPrimaryEmailVisibilityForAuthenticated: [
+        "PATCH /user/email/visibility",
+        {},
+        { renamed: ["users", "setPrimaryEmailVisibilityForAuthenticatedUser"] }
+      ],
+      setPrimaryEmailVisibilityForAuthenticatedUser: [
+        "PATCH /user/email/visibility"
+      ],
+      unblock: ["DELETE /user/blocks/{username}"],
+      unfollow: ["DELETE /user/following/{username}"],
+      updateAuthenticated: ["PATCH /user"]
+    }
+  };
+  var endpoints_default = Endpoints;
+
+  // node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/endpoints-to-methods.js
+  var endpointMethodsMap = /* @__PURE__ */ new Map();
+  for (const [scope, endpoints] of Object.entries(endpoints_default)) {
+    for (const [methodName, endpoint2] of Object.entries(endpoints)) {
+      const [route, defaults, decorations] = endpoint2;
+      const [method, url] = route.split(/ /);
+      const endpointDefaults = Object.assign(
+        {
+          method,
+          url
+        },
+        defaults
+      );
+      if (!endpointMethodsMap.has(scope)) {
+        endpointMethodsMap.set(scope, /* @__PURE__ */ new Map());
+      }
+      endpointMethodsMap.get(scope).set(methodName, {
+        scope,
+        methodName,
+        endpointDefaults,
+        decorations
+      });
+    }
+  }
+  var handler = {
+    has({ scope }, methodName) {
+      return endpointMethodsMap.get(scope).has(methodName);
+    },
+    getOwnPropertyDescriptor(target, methodName) {
+      return {
+        value: this.get(target, methodName),
+        // ensures method is in the cache
+        configurable: true,
+        writable: true,
+        enumerable: true
+      };
+    },
+    defineProperty(target, methodName, descriptor) {
+      Object.defineProperty(target.cache, methodName, descriptor);
+      return true;
+    },
+    deleteProperty(target, methodName) {
+      delete target.cache[methodName];
+      return true;
+    },
+    ownKeys({ scope }) {
+      return [...endpointMethodsMap.get(scope).keys()];
+    },
+    set(target, methodName, value) {
+      return target.cache[methodName] = value;
+    },
+    get({ octokit, scope, cache }, methodName) {
+      if (cache[methodName]) {
+        return cache[methodName];
+      }
+      const method = endpointMethodsMap.get(scope).get(methodName);
+      if (!method) {
+        return void 0;
+      }
+      const { endpointDefaults, decorations } = method;
+      if (decorations) {
+        cache[methodName] = decorate(
+          octokit,
+          scope,
+          methodName,
+          endpointDefaults,
+          decorations
+        );
+      } else {
+        cache[methodName] = octokit.request.defaults(endpointDefaults);
+      }
+      return cache[methodName];
+    }
+  };
+  function endpointsToMethods(octokit) {
+    const newMethods = {};
+    for (const scope of endpointMethodsMap.keys()) {
+      newMethods[scope] = new Proxy({ octokit, scope, cache: {} }, handler);
+    }
+    return newMethods;
+  }
+  function decorate(octokit, scope, methodName, defaults, decorations) {
+    const requestWithDefaults = octokit.request.defaults(defaults);
+    function withDecorations(...args) {
+      let options = requestWithDefaults.endpoint.merge(...args);
+      if (decorations.mapToData) {
+        options = Object.assign({}, options, {
+          data: options[decorations.mapToData],
+          [decorations.mapToData]: void 0
+        });
+        return requestWithDefaults(options);
+      }
+      if (decorations.renamed) {
+        const [newScope, newMethodName] = decorations.renamed;
+        octokit.log.warn(
+          `octokit.${scope}.${methodName}() has been renamed to octokit.${newScope}.${newMethodName}()`
+        );
+      }
+      if (decorations.deprecated) {
+        octokit.log.warn(decorations.deprecated);
+      }
+      if (decorations.renamedParameters) {
+        const options2 = requestWithDefaults.endpoint.merge(...args);
+        for (const [name, alias] of Object.entries(
+          decorations.renamedParameters
+        )) {
+          if (name in options2) {
+            octokit.log.warn(
+              `"${name}" parameter is deprecated for "octokit.${scope}.${methodName}()". Use "${alias}" instead`
+            );
+            if (!(alias in options2)) {
+              options2[alias] = options2[name];
+            }
+            delete options2[name];
+          }
+        }
+        return requestWithDefaults(options2);
+      }
+      return requestWithDefaults(...args);
+    }
+    return Object.assign(withDecorations, requestWithDefaults);
+  }
+
+  // node_modules/@octokit/plugin-rest-endpoint-methods/dist-src/index.js
+  function restEndpointMethods(octokit) {
+    const api = endpointsToMethods(octokit);
+    return {
+      rest: api
+    };
+  }
+  restEndpointMethods.VERSION = VERSION7;
+  function legacyRestEndpointMethods(octokit) {
+    const api = endpointsToMethods(octokit);
+    return {
+      ...api,
+      rest: api
+    };
+  }
+  legacyRestEndpointMethods.VERSION = VERSION7;
+
+  // node_modules/@octokit/rest/dist-src/version.js
+  var VERSION8 = "22.0.1";
+
+  // node_modules/@octokit/rest/dist-src/index.js
+  var Octokit2 = Octokit.plugin(requestLog, legacyRestEndpointMethods, paginateRest).defaults(
+    {
+      userAgent: `octokit-rest.js/${VERSION8}`
+    }
+  );
+
+  // github-data.ts
+  var createClient = async () => {
+    const token = await GM_getValue("token");
+    if (!token) {
+      throw new Error("token is not defined, please set your GitHub Token to missue userscript.");
+    }
+    const owner = await GM_getValue("owner");
+    const repo = await GM_getValue("repo");
+    const label = await GM_getValue("label") ?? "CR";
+    if (!owner || !repo) {
+      throw new Error("owner/repo is not defined, please set your GitHub Token to missue userscript.");
+    }
+    const octokit = new Octokit2({
+      auth: token
+    });
+    return {
+      createIssue(title, url) {
+        return octokit.rest.issues.create({
+          owner,
+          repo,
+          title,
+          body: "Refs " + url,
+          labels: [label]
+        });
+      }
+    };
+  };
+
+  // add-item-to-missue.user.ts
+  (async function main() {
+    const URLPATTERN = /^https:\/\/github.com\/(?<owner>[0-9a-zA-Z-_.]+)\/(?<repo>[0-9a-zA-Z-_.]+)\/(?<type>(issues|pull))\/(?<number>[0-9]+)/;
+    const url = window.location.href;
+    const match = url.match(URLPATTERN);
+    if (!match) {
+      return;
+    }
+    const currentURL = match[0];
+    const addItemToProject = async () => {
+      const client = await createClient();
+      const prefix = `[${match.groups.owner}/${match.groups.repo}] `;
+      const issueTitle = document.querySelector(".js-issue-title")?.textContent?.trim();
+      return client.createIssue(prefix + issueTitle, currentURL);
+    };
+    const insertElement = document.querySelector(".thread-subscription-status");
+    const addItemButton = document.createElement("button");
+    addItemButton.textContent = "Add to My missue";
+    addItemButton.className = "btn btn-block btn-sm thread-subscribe-button";
+    addItemButton.addEventListener("click", () => {
+      addItemButton.textContent = "Progressing...";
+      addItemButton.disabled = true;
+      addItemToProject().then(() => {
+        addItemButton.textContent = "Added";
+      }).catch((error) => {
+        console.error(error);
+        addItemButton.textContent = "Error: Retry";
+        addItemButton.disabled = false;
+      });
+    });
+    insertElement?.append(addItemButton);
+  })();
+})();

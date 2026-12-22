@@ -17,7 +17,7 @@ export const createClient = async () => {
     });
     return {
         createIssue(title: string, url: string) {
-            return octokit.issues.create({
+            return octokit.rest.issues.create({
                 owner,
                 repo,
                 title,

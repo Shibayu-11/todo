@@ -1,5 +1,4 @@
 import { createClient } from "./github-data";
-import parseGitHubUrl from "parse-github-url";
 
 (async function main() {
     const URLPATTERN = /^https:\/\/github.com\/(?<owner>[0-9a-zA-Z-_.]+)\/(?<repo>[0-9a-zA-Z-_.]+)\/(?<type>(issues|pull))\/(?<number>[0-9]+)/;
@@ -12,8 +11,7 @@ import parseGitHubUrl from "parse-github-url";
     const currentURL = match[0];
     const addItemToProject = async () => {
         const client = await createClient();
-        const repoInfo = parseGitHubUrl(location.href);
-        const prefix = repoInfo?.repository ? `[${repoInfo.repository}] ` : "";
+        const prefix = `[${match.groups!.owner}/${match.groups!.repo}] `;
         const issueTitle = document.querySelector(".js-issue-title")?.textContent?.trim() as string;
         return client.createIssue(prefix + issueTitle, currentURL);
     };
